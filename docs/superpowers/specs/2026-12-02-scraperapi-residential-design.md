@@ -34,7 +34,7 @@ A separate route/service stack would duplicate mapping, timeouts, errors, and te
 - `getRuntime` creates a one-slot provider-managed ScraperAPI selection when the key exists.
 - `proxiedJson` sends the original method, body, and headers to ScraperAPI's HTTPS endpoint for that selection; HTTP proxy selections remain unchanged.
 - Public responses and route behavior do not change.
-- Documentation records the bounded success evidence and keeps deployment evidence pending until Render smoke tests pass.
+- Documentation records the bounded local and deployed success evidence after the Render smoke tests pass.
 
 ## Safety and Cost
 

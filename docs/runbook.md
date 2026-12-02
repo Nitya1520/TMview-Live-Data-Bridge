@@ -46,7 +46,16 @@ After automated verification passes, the allowed final smoke sequence is:
 - One bounded ScraperAPI HTTPS viability request returned live TMview JSON with 15,989 total results and 30 rows. The dashboard showed 20 credits consumed by viability checks.
 - The first IP-evidence check exposed an incompatible ipify response. One HTTPBin diagnostic isolated the standard `origin` shape; both failed safely with `503` and no credential leakage.
 - After the parser fix, one local `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, egress `181.176.231.192`, and timestamp `2026-12-02T10:12:53.687Z`.
-- No provider calls are made by automated tests. Deployed route evidence remains pending; do not repeat the local smoke.
+- The Render service deployed merged commit `6b396d38df13c0b1b268dbf6a556c7dbbea41eaf` on the `free` plan at `https://tmview-live-data-bridge.onrender.com`.
+- The single deployed `/health` returned HTTP `200` with egress `165.16.47.7`.
+- The single deployed `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, egress `183.89.245.152`, and timestamp `2026-12-02T10:37:10.615Z`.
+- No provider calls are made by automated tests. Do not repeat the completed local or deployed smoke sequences.
+
+## Dashboard Verification
+
+Loading `/` must not call `/search` or `/health`. Verify the form, labels, responsive cards, and public URLs through automated tests and a local static request only. A user-triggered submit or pagination click is a live search and costs up to 20 credits, so do not use it for visual regression checks.
+
+After PR #5 merges and Render auto-deploys, make one root-only request and confirm the search form is present. This check must not submit the form or call either live API route.
 
 ## Traffic Guardrail
 

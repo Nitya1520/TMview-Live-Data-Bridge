@@ -11,7 +11,7 @@
 - Foundation pushed to `main` with a GitHub-verified SSH signature.
 - Next.js 16 application implemented on `feat/live-tmview-api`.
 - Fail-closed proxy pool and proxied JSON client implemented.
-- Live `/search`, proxy-evidence `/health`, and static `/` page implemented.
+- Live `/search`, proxy-evidence `/health`, and interactive `/` dashboard implemented.
 - Query, mapping, proxy, error, route, rate, and concurrency contracts covered by 55 tests.
 - GitHub Actions verification and Render Free Blueprint added.
 - Local `npm run verify` passes, including the production build.
@@ -30,23 +30,30 @@
 - ScraperAPI integration now preserves the existing route contracts, verified TLS, fail-closed behavior, and legacy HTTP-proxy fallback. All new tests use mocks and consume no trial credits.
 - Local `/search?q=nike&page=1` returned HTTP `200` with 15,989 total results, 30 normalized rows, residential egress `181.176.231.192`, and timestamp `2026-12-02T10:12:53.687Z`.
 - The IP-evidence default now uses ScraperAPI's HTTPBin-compatible response and validates either standard `ip` or `origin` JSON without weakening input validation.
+- Render CLI 2.40.0 installed and authenticated without browser automation.
+- Render Blueprint validated and one `free` Node service deployed from merged `main` commit `6b396d38df13c0b1b268dbf6a556c7dbbea41eaf`.
+- Public dashboard returned HTTP `200` at `https://tmview-live-data-bridge.onrender.com`.
+- One deployed `/health` returned HTTP `200` with residential egress `165.16.47.7`.
+- One deployed `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 normalized rows, residential egress `183.89.245.152`, and timestamp `2026-12-02T10:37:10.615Z`.
+- The dashboard now provides an explicit-submit search form, accessible request states, responsive result cards, and bounded pagination without automatic provider calls.
+- The browser boundary is covered for URL encoding, response metadata, API errors, malformed success payloads, network failures, concurrency exclusion, announcements, initial markup, and zero automatic requests; the suite now contains 72 tests.
 
 ## Current
 
-- ScraperAPI integration and the local live search are verified. Render deployment is next after the reviewed branch reaches `main`.
+- The public service and required live endpoints are deployed and verified. PR #5 now includes the interactive dashboard plus synchronized deployment evidence and awaits final review.
 
 ## Next
 
-- Open, review, and merge the ScraperAPI pull request.
-- Deploy one Render Free revision, then run exactly one deployed `/health` and `/search` sequence and record sanitized evidence.
+- Review and merge the deployment-evidence pull request.
+- Confirm the Render workspace has no payment method, fill the college name, and send the prepared submission.
 
 ## Blockers
 
-- Deployment needs a Render account with no payment method attached.
+- Owner confirmation that the Render workspace has no payment method attached is still required for the hard-zero billing checklist.
 
 ## Known Limitations
 
 - Render Free cold starts may take about one minute after 15 minutes idle.
 - The tested free shared datacenter exits are blocked by TMview despite successful IP-echo traffic.
 - `/search` performs one TMview request plus one proxy IP-echo request so the response can include observed egress evidence.
-- ScraperAPI's trial is limited to seven days and 5,000 credits. The dashboard showed 20 credits before final verification; two bounded health diagnostics and one successful search used at most 40 more credits.
+- ScraperAPI's trial is limited to seven days and 5,000 credits. Starting from the observed 20-credit dashboard reading, two bounded local health diagnostics plus one local search used at most 40 more credits, and the deployed health/search smoke used at most 30 more. The documented upper bound is therefore 90 credits total.

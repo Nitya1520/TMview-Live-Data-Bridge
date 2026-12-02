@@ -11,15 +11,18 @@ Do not send the submission until every unchecked item has observed evidence. Nev
 - [x] Proxy credentials excluded from Git and logs.
 - [x] One-page write-up generated at `output/pdf/nitya-patel-tmview-writeup.pdf`.
 - [x] Submission email template prepared at `docs/submission-email.md`.
+- [x] Dashboard source includes click-only live search, accessible states, responsive result cards, and pagination without automatic provider calls.
 
 ## Required Before Sending
 
 - [x] Add the no-card ScraperAPI key to ignored `.env.local`; the seven-day trial covers the required five-day window.
 - [x] Run the bounded local verification: `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
-- [ ] Confirm the Render account has no payment method, deploy `main`, and record the public base URL.
-- [ ] Call the deployed `/health` once and `/search?q=nike&page=1` once.
-- [ ] Paste sanitized observed JSON into the email template; never include proxy URLs or credentials.
-- [ ] Regenerate and visually inspect the PDF after final live evidence is recorded.
+- [x] Deploy merged `main` to one Render `free` service and record `https://tmview-live-data-bridge.onrender.com`.
+- [x] Call the deployed `/health` once and `/search?q=nike&page=1` once; both returned HTTP `200`.
+- [x] Paste sanitized observed evidence into the email template; no proxy URLs or credentials are included.
+- [ ] Confirm the Render workspace has no payment method attached.
+- [ ] After PR #5 merges and auto-deploys, confirm the public root contains the search form without calling a live API route.
+- [x] Regenerate and visually inspect the one-page PDF after final live evidence was recorded.
 - [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission – Nitya Patel, <College>`.
 - [ ] Record the send time and remove the service five days later.
 

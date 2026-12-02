@@ -1,5 +1,7 @@
-const searchExample = `curl "https://YOUR-SERVICE.onrender.com/search?q=nike&page=1"`;
-const healthExample = `curl "https://YOUR-SERVICE.onrender.com/health"`;
+import { LiveSearch } from "@/app/live-search";
+
+const searchExample = `curl "https://tmview-live-data-bridge.onrender.com/search?q=nike&page=1"`;
+const healthExample = `curl "https://tmview-live-data-bridge.onrender.com/health"`;
 
 export default function Home() {
   return (
@@ -13,10 +15,12 @@ export default function Home() {
           JSON contract.
         </p>
         <div className="actions">
-          <a href="/search?q=nike&page=1">Try a live search</a>
+          <a href="#live-search">Try a live search</a>
           <a className="secondary" href="/health">Check proxy egress</a>
         </div>
       </header>
+
+      <LiveSearch />
 
       <section aria-labelledby="endpoints">
         <h2 id="endpoints">Endpoints</h2>
@@ -46,9 +50,10 @@ export default function Home() {
         <h2 id="behavior">Designed to fail safely</h2>
         <p>
           Missing or unhealthy proxy configuration stops outbound work. Requests
-          have a bounded timeout, no automatic retries, and no direct-network
-          fallback. A shared gate accepts at most 10 live calls per minute and
-          one at a time. Proxy credentials never appear in API responses.
+          have a bounded timeout, no application-level retries, and no
+          direct-network fallback. A shared gate accepts at most 10 live calls
+          per minute and one at a time. Proxy credentials never appear in API
+          responses.
         </p>
       </section>
 

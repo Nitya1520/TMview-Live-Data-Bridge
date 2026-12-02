@@ -4,7 +4,13 @@ A zero-cost, proxy-routed API bridge for live public trademark results from TMvi
 
 ## Status
 
-The application integration is complete and locally verified through ScraperAPI's residential HTTPS path. On 2 December 2026, `/search?q=nike&page=1` returned 15,989 total results, 30 normalized rows, residential egress evidence, and a fresh UTC timestamp. Render deployment remains pending until this reviewed branch is merged into `main`.
+The application is live on Render Free and verified through ScraperAPI's residential HTTPS path. On 2 December 2026, the deployed `/search?q=nike&page=1` returned 15,989 total results, 30 normalized rows, residential egress evidence, and a fresh UTC timestamp.
+
+- Dashboard: `https://tmview-live-data-bridge.onrender.com`
+- Search: `https://tmview-live-data-bridge.onrender.com/search?q=nike&page=1`
+- Health: `https://tmview-live-data-bridge.onrender.com/health`
+
+PR #5 adds an explicit-submit search form, readable result cards, and previous/next page controls. It never searches on page load or while typing. Public UI publication remains pending until that PR is merged and Render finishes its automatic deployment.
 
 ## Endpoints
 
@@ -38,7 +44,7 @@ Without either credential mode, `/health` returns `503` and `/search` returns `5
 npm run verify
 ```
 
-The gate runs ESLint, TypeScript, 61 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
+The gate runs ESLint, TypeScript, 72 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
 
 ## Zero-cost deployment
 

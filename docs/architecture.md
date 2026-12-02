@@ -7,7 +7,7 @@ Reviewer
    |
    v
 Render Free HTTPS service
-   +-- GET /              static usage information
+   +-- GET /              static shell + explicit client search UI
    +-- shared gate        10 accepted live calls/minute, 1 in flight
    +-- GET /health        gate -> ScraperAPI HTTPS -> IP echo
    `-- GET /search        validate -> gate -> delay -> ScraperAPI HTTPS -> TMview -> normalize
@@ -26,6 +26,8 @@ The application is one stateless Next.js service. It has no database, queue, cac
 
 - `app/search/route.ts`: HTTP input/output only.
 - `app/health/route.ts`: proxy readiness evidence only.
+- `app/live-search.tsx`: click-only browser search state and result presentation.
+- `src/search-ui.ts`: same-origin URL construction, public error handling, and response-shape guard.
 - `src/config.ts`: environment validation.
 - `src/proxy-client.ts`: ScraperAPI HTTPS rewriting plus legacy round-robin HTTP-proxy requests. The name avoids Next.js 16's reserved `proxy.ts` convention.
 - `src/request-gate.ts`: one process-wide fixed-window and concurrency gate shared by both live routes.
@@ -49,6 +51,6 @@ The application is one stateless Next.js service. It has no database, queue, cac
 
 `/health` enters the same gate, makes only the proxied IP-echo request, and rejects values that are not valid IPv4 or IPv6 addresses. `SCRAPER_API_KEY` takes precedence when both credential modes exist; absent a key, the process-local legacy proxy pool remains available. The limiter is deliberately process-local because the zero-cost Blueprint runs one instance; a multi-instance deployment would require a shared external limiter.
 
-The static `/` page contains usage instructions and makes no automatic API calls.
+The `/` page contains usage instructions and an interactive client component. It makes no request on load or input: only an explicit submit or pagination click calls the same-origin `/search` route. The component disables controls while loading, replaces stale data before a new request, and presents controlled loading, error, empty, metadata, card, and pagination states.
 
 Implementation details remain governed by the approved design and plan.
