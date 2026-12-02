@@ -15,9 +15,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-02
-- **Decision:** Use one Next.js App Router application for the API and a small static landing page.
+- **Decision:** Use one Next.js App Router application for the API and an interactive landing page that calls the same-origin API only after explicit user action.
 - **Reason:** Requested by the project owner and deployable as a normal Node.js service.
-- **Trade-off:** More framework/build weight than a bare Node server; no additional frontend features are planned.
+- **Trade-off:** More framework/build weight than a bare Node server; the client search adds presentation state but no second service or dependency.
 
 ## ADR-003: Fail closed on proxy errors
 

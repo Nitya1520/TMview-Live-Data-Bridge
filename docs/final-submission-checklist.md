@@ -11,6 +11,7 @@ Do not send the submission until every unchecked item has observed evidence. Nev
 - [x] Proxy credentials excluded from Git and logs.
 - [x] One-page write-up generated at `output/pdf/nitya-patel-tmview-writeup.pdf`.
 - [x] Submission email template prepared at `docs/submission-email.md`.
+- [x] Dashboard includes click-only live search, accessible states, responsive result cards, and pagination without automatic provider calls.
 
 ## Required Before Sending
 

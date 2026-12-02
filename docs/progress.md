@@ -11,7 +11,7 @@
 - Foundation pushed to `main` with a GitHub-verified SSH signature.
 - Next.js 16 application implemented on `feat/live-tmview-api`.
 - Fail-closed proxy pool and proxied JSON client implemented.
-- Live `/search`, proxy-evidence `/health`, and static `/` page implemented.
+- Live `/search`, proxy-evidence `/health`, and interactive `/` dashboard implemented.
 - Query, mapping, proxy, error, route, rate, and concurrency contracts covered by 55 tests.
 - GitHub Actions verification and Render Free Blueprint added.
 - Local `npm run verify` passes, including the production build.
@@ -35,10 +35,12 @@
 - Public dashboard returned HTTP `200` at `https://tmview-live-data-bridge.onrender.com`.
 - One deployed `/health` returned HTTP `200` with residential egress `165.16.47.7`.
 - One deployed `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 normalized rows, residential egress `183.89.245.152`, and timestamp `2026-12-02T10:37:10.615Z`.
+- The dashboard now provides an explicit-submit search form, accessible request states, responsive result cards, and bounded pagination without automatic provider calls.
+- The browser boundary is covered for URL encoding, API errors, malformed success payloads, network failures, initial markup, and zero automatic requests; the suite now contains 66 tests.
 
 ## Current
 
-- The public service and required live endpoints are deployed and verified. Final dashboard-link and submission-evidence updates are in progress on `chore/render-deployment`.
+- The public service and required live endpoints are deployed and verified. PR #5 now includes the interactive dashboard plus synchronized deployment evidence and awaits final review.
 
 ## Next
 
@@ -54,4 +56,4 @@
 - Render Free cold starts may take about one minute after 15 minutes idle.
 - The tested free shared datacenter exits are blocked by TMview despite successful IP-echo traffic.
 - `/search` performs one TMview request plus one proxy IP-echo request so the response can include observed egress evidence.
-- ScraperAPI's trial is limited to seven days and 5,000 credits. The dashboard showed 20 credits before final verification; two bounded health diagnostics and one successful search used at most 40 more credits.
+- ScraperAPI's trial is limited to seven days and 5,000 credits. Starting from the observed 20-credit dashboard reading, two bounded local health diagnostics plus one local search used at most 40 more credits, and the deployed health/search smoke used at most 30 more. The documented upper bound is therefore 90 credits total.

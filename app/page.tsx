@@ -1,3 +1,5 @@
+import { LiveSearch } from "@/app/live-search";
+
 const searchExample = `curl "https://tmview-live-data-bridge.onrender.com/search?q=nike&page=1"`;
 const healthExample = `curl "https://tmview-live-data-bridge.onrender.com/health"`;
 
@@ -13,10 +15,12 @@ export default function Home() {
           JSON contract.
         </p>
         <div className="actions">
-          <a href="/search?q=nike&page=1">Try a live search</a>
+          <a href="#live-search">Try a live search</a>
           <a className="secondary" href="/health">Check proxy egress</a>
         </div>
       </header>
+
+      <LiveSearch />
 
       <section aria-labelledby="endpoints">
         <h2 id="endpoints">Endpoints</h2>

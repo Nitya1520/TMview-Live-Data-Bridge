@@ -8,7 +8,7 @@ TMview loads results through JSON, not the page HTML. DevTools/HAR showed `POST 
 
 ## What Broke First and the Fix
 
-The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 61 tests, lint, typecheck, and production build.
+The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 66 tests, lint, typecheck, and production build.
 
 ## Proxy and Rotation
 
@@ -16,7 +16,7 @@ The application prefers ScraperAPI's verified HTTPS residential endpoint and ret
 
 ## Deployment and Secrets
 
-The committed Blueprint deployed one Render Free Node service at `https://tmview-live-data-bridge.onrender.com` with no database or paid add-on. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. The deployed `/health` returned residential egress evidence, and `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
+The committed Blueprint deployed one Render Free Node service at `https://tmview-live-data-bridge.onrender.com` with no database or paid add-on. Its dashboard provides explicit-submit live search, readable cards, and pagination without calls on load or input. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. The deployed `/health` returned residential egress evidence, and `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
 
 ## Limitations
 

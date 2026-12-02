@@ -4,6 +4,7 @@
 
 - Live `GET /search?q=<term>&page=<n>` with the exact response shape.
 - Live `GET /health` with the proxy exit IP.
+- A reviewer-friendly dashboard that can explicitly search the live API and present its response without automatic credit usage.
 - Outbound proxy support with rotation.
 - Public deployed URL available for five days.
 - Code and a write-up no longer than 1.5 pages.

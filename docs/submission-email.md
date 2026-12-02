@@ -49,7 +49,7 @@ Sanitized observed `/search?q=nike&page=1` excerpt:
 }
 ```
 
-Implementation notes: the service fetches TMview live on every call and routes both TMview and IP-evidence traffic through the same configured provider path. ScraperAPI manages residential exit rotation, so the reported IP is path evidence rather than a claim that both provider requests used the exact same exit. The application fails closed without proxy configuration, and secrets are environment variables that are absent from the repository.
+Implementation notes: the dashboard provides click-only live search, readable result cards, and pagination without making requests on page load or while typing. The service fetches TMview live on every search and routes both TMview and IP-evidence traffic through the same configured provider path. ScraperAPI manages residential exit rotation, so the reported IP is path evidence rather than a claim that both provider requests used the exact same exit. The application fails closed without proxy configuration, and secrets are environment variables that are absent from the repository.
 
 Regards,
 

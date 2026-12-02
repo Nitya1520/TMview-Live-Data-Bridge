@@ -51,6 +51,10 @@ After automated verification passes, the allowed final smoke sequence is:
 - The single deployed `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, egress `183.89.245.152`, and timestamp `2026-12-02T10:37:10.615Z`.
 - No provider calls are made by automated tests. Do not repeat the completed local or deployed smoke sequences.
 
+## Dashboard Verification
+
+Loading `/` must not call `/search` or `/health`. Verify the form, labels, responsive cards, and public URLs through automated tests and a local static request only. A user-triggered submit or pagination click is a live search and costs up to 20 credits, so do not use it for visual regression checks.
+
 ## Traffic Guardrail
 
 The single-instance service accepts at most 10 combined live-route calls in a fixed 60-second window and one in-flight live call. Excess calls return `429` with `Retry-After`; invalid `/search` input is rejected before consuming capacity. This gate protects TMview and the free proxy allowance, but it is process-local. Do not scale beyond one instance without replacing it with a shared limiter.
