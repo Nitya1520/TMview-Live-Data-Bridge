@@ -48,7 +48,7 @@
 
 ## Next
 
-- Fill `<College>` in `docs/submission-email.md`, send the submission with `output/pdf/nitya-patel-tmview-writeup.pdf` before the deadline, and remove the Render service five days later.
+- Send the prepared submission (`docs/submission-email.md`) with `output/pdf/nitya-patel-tmview-writeup.pdf` before the deadline, and remove the Render service five days later.
 
 ## Blockers
 

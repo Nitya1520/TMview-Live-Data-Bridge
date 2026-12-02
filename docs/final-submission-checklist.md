@@ -23,7 +23,7 @@ Do not send the submission until every unchecked item has observed evidence. Nev
 - [x] Confirm the Render workspace (`My Workspace → Billing`) has no payment method attached (owner-confirmed 2026-12-02).
 - [x] PR #5 merged (`d8f1b96`, UI commit `fcb665d`) and Render auto-deployed; root-only check on `https://tmview-live-data-bridge.onrender.com` confirmed the search form without calling a live API route.
 - [x] Regenerate and visually inspect the one-page PDF after final live evidence was recorded.
-- [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission – Nitya Patel, <College>`.
+- [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission – Nitya Patel, Charotar University of Science and Technology`.
 - [ ] Record the send time and remove the service five days later.
 
 ## Final Verification
