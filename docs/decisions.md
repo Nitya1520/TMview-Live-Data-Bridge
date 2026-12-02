@@ -58,3 +58,21 @@
 - **Evidence:** Two local health calls succeeded through distinct Webshare exits. TMview returned its HTML `Request Rejected` page through working free shared exits, including a replay matching the captured browser request shape; one free exit timed out. Six TMview attempts were made in total: one application smoke test and five bounded diagnostics.
 - **Reason:** The assignment requires live proxy-routed data. Deploying a service already known to return `502` would be misleading, while bypassing TMview controls would violate the approved design.
 - **Trade-off:** The public URL remains pending until a zero-cost proxy accepted by TMview is available or the owner explicitly changes the cost constraint.
+
+## ADR-008: Reject a Cloudflare Worker relay after a bounded spike
+
+- **Status:** Rejected
+- **Date:** 2026-12-02
+- **Decision:** Do not add or deploy a Cloudflare Worker relay.
+- **Evidence:** One disposable anonymous Worker reached TMview and received HTTP `200` with the same HTML `Request Rejected` access-control page seen through Webshare. The temporary code was not added to this repository.
+- **Reason:** The relay did not make live search work and would add a second runtime without satisfying the assignment's configured rotating-proxy requirement.
+- **Trade-off:** The remaining hard-zero path requires a residential proxy allocation that lasts at least five days and cannot bill overages.
+
+## ADR-009: Bound live API traffic in process
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Decision:** Share one fixed-window gate across `/search` and `/health`, accepting at most 10 calls per minute and one in-flight live call. Return `429` with `Retry-After` when either bound is reached.
+- **Reason:** A public endpoint must not allow bursts to hammer TMview or exhaust the free proxy allocation. The single-instance Render Blueprint makes a process-local gate sufficient without a paid datastore.
+- **Evidence:** Unit tests cover window and concurrency rejection plus failure recovery. A bounded fake-backed burst of 100 concurrent `/search` calls admitted one upstream operation and rejected 99 without network traffic.
+- **Trade-off:** Limits reset on restart and are not coordinated across instances. A multi-instance deployment must use a shared limiter before scaling.
