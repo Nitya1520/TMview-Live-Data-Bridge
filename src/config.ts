@@ -1,5 +1,6 @@
 export interface AppConfig {
   readonly proxyUrls: readonly URL[];
+  readonly scraperApiKey?: string;
   readonly outboundTimeoutMs: number;
   readonly politeDelayMs: number;
   readonly ipEchoUrl: string;
@@ -37,13 +38,14 @@ function httpUrl(raw: string, errorMessage: string): URL {
 }
 
 export function loadConfig(env: ConfigEnvironment = process.env): AppConfig {
+  const scraperApiKey = env.SCRAPER_API_KEY?.trim() || undefined;
   const entries = (env.PROXY_URLS ?? "")
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
 
-  if (entries.length === 0) {
-    throw new Error("PROXY_URLS must contain at least one HTTP(S) proxy URL");
+  if (!scraperApiKey && entries.length === 0) {
+    throw new Error("SCRAPER_API_KEY or PROXY_URLS must be configured");
   }
 
   const proxyUrls = entries.map((entry) =>
@@ -56,6 +58,7 @@ export function loadConfig(env: ConfigEnvironment = process.env): AppConfig {
 
   return Object.freeze({
     proxyUrls: Object.freeze(proxyUrls),
+    scraperApiKey,
     outboundTimeoutMs: integerSetting(env, "OUTBOUND_TIMEOUT_MS", 12_000, 1),
     politeDelayMs: integerSetting(env, "POLITE_DELAY_MS", 250, 0),
     ipEchoUrl,

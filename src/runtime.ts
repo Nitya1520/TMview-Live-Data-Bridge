@@ -3,6 +3,7 @@ import { isIP } from "node:net";
 import { loadConfig, type AppConfig } from "@/src/config";
 import {
   createProxyPool,
+  createScraperApiPool,
   proxiedJson,
   type ProxyPool,
   type ProxySource,
@@ -19,7 +20,12 @@ export function getRuntime(): Runtime {
   if (runtime) return runtime;
 
   const config = loadConfig();
-  runtime = { config, proxyPool: createProxyPool(config.proxyUrls) };
+  runtime = {
+    config,
+    proxyPool: config.scraperApiKey
+      ? createScraperApiPool(config.scraperApiKey)
+      : createProxyPool(config.proxyUrls),
+  };
   return runtime;
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   createProxyPool,
+  createScraperApiPool,
   proxiedJson,
   type ProxyRequest,
 } from "@/src/proxy-client";
@@ -32,6 +33,47 @@ describe("createProxyPool", () => {
 });
 
 describe("proxiedJson", () => {
+  it("routes POST JSON through the bounded ScraperAPI HTTPS endpoint", async () => {
+    const request = vi.fn<ProxyRequest>().mockResolvedValue({
+      statusCode: 200,
+      body: { text: async () => '{"ok":true}' },
+    });
+    const selection = createScraperApiPool("test-secret-key").next();
+    const init = {
+      method: "POST" as const,
+      headers: { Accept: "application/json", Origin: "https://www.tmdn.org" },
+      body: '{"query":"nike"}',
+    };
+
+    await expect(
+      proxiedJson(
+        "https://target.example/search?translate=true",
+        init,
+        selection,
+        1_000,
+        request,
+      ),
+    ).resolves.toEqual({ ok: true });
+
+    const [calledUrl, calledInit] = request.mock.calls[0];
+    const url = new URL(calledUrl);
+    expect(`${url.origin}${url.pathname}`).toBe("https://api.scraperapi.com/");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      api_key: "test-secret-key",
+      premium: "true",
+      max_cost: "10",
+      keep_headers: "true",
+      url: "https://target.example/search?translate=true",
+    });
+    expect(calledInit).toEqual(
+      expect.objectContaining({
+        ...init,
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    expect(calledInit).not.toHaveProperty("dispatcher");
+  });
+
   it("uses the selected proxy dispatcher", async () => {
     const pool = createProxyPool([urls[0]]);
     const selected = pool.next();
@@ -48,7 +90,9 @@ describe("proxiedJson", () => {
 
     expect(request).toHaveBeenCalledWith(
       "https://upstream.example",
-      expect.objectContaining({ dispatcher: selected.dispatcher }),
+      expect.objectContaining({
+        dispatcher: selected.kind === "http" ? selected.dispatcher : undefined,
+      }),
     );
   });
 

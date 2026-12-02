@@ -47,8 +47,16 @@ const searchResponse: SearchResponse = {
 describe("GET /search", () => {
   it("pins TMview and egress evidence to one rotating proxy per search", async () => {
     const selections = [
-      { dispatcher: {} as ProxySelection["dispatcher"], slot: 0 },
-      { dispatcher: {} as ProxySelection["dispatcher"], slot: 1 },
+      {
+        kind: "http" as const,
+        dispatcher: {} as Extract<ProxySelection, { kind: "http" }>["dispatcher"],
+        slot: 0,
+      },
+      {
+        kind: "http" as const,
+        dispatcher: {} as Extract<ProxySelection, { kind: "http" }>["dispatcher"],
+        slot: 1,
+      },
     ];
     const next = vi
       .fn()
