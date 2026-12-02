@@ -7,6 +7,7 @@
 - **Decision:** Deploy one Node.js web service on Render Free with no payment method attached.
 - **Reason:** Render supports ordinary authenticated HTTP proxies and, without a payment method, suspends at exhausted free limits instead of billing.
 - **Trade-off:** The service sleeps after 15 minutes and may take about one minute to wake.
+- **Outcome:** Deployed successfully at `https://tmview-live-data-bridge.onrender.com` on 2026-12-02 using the `free` plan in Singapore.
 - **Rejected:** Standard Cloud Run Free Tier because it requires billing and can charge overages. Google Cloud Starter Tier remains an alternative only through its no-billing path.
 - **Sources:** [Render Free](https://render.com/docs/free), [Google Cloud free program](https://docs.cloud.google.com/free/docs/free-cloud-features), [Google Cloud Next.js deployment paths](https://cloud.google.com/use-cases/nextjs-app-building-guide).
 

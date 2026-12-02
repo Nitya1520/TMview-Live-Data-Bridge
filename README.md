@@ -4,7 +4,11 @@ A zero-cost, proxy-routed API bridge for live public trademark results from TMvi
 
 ## Status
 
-The application integration is complete and locally verified through ScraperAPI's residential HTTPS path. On 2 December 2026, `/search?q=nike&page=1` returned 15,989 total results, 30 normalized rows, residential egress evidence, and a fresh UTC timestamp. Render deployment remains pending until this reviewed branch is merged into `main`.
+The application is live on Render Free and verified through ScraperAPI's residential HTTPS path. On 2 December 2026, the deployed `/search?q=nike&page=1` returned 15,989 total results, 30 normalized rows, residential egress evidence, and a fresh UTC timestamp.
+
+- Dashboard: `https://tmview-live-data-bridge.onrender.com`
+- Search: `https://tmview-live-data-bridge.onrender.com/search?q=nike&page=1`
+- Health: `https://tmview-live-data-bridge.onrender.com/health`
 
 ## Endpoints
 

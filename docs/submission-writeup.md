@@ -16,7 +16,7 @@ The application prefers ScraperAPI's verified HTTPS residential endpoint and ret
 
 ## Deployment and Secrets
 
-The committed Blueprint defines one Render Free Node service with no database or paid add-on. The deployment workspace must have no payment method so exhausted free limits suspend service/builds instead of billing. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. Local `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp. Public deployment remains pending until the reviewed branch is merged.
+The committed Blueprint deployed one Render Free Node service at `https://tmview-live-data-bridge.onrender.com` with no database or paid add-on. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. The deployed `/health` returned residential egress evidence, and `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
 
 ## Limitations
 
