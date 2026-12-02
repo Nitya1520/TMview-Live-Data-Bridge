@@ -8,6 +8,7 @@
 
 - [ ] Focused tests passed
 - [ ] Full repository verification passed
+- [ ] Production build lists `/`, `/health`, and `/search`
 - [ ] Documentation updated
 - [ ] No private research input or secret is tracked
 

@@ -4,12 +4,47 @@ A zero-cost, proxy-routed API bridge for live public trademark results from TMvi
 
 ## Status
 
-Planning and repository governance are complete. Application implementation is pending on a feature branch.
+The application, tests, CI gate, and zero-cost Render Blueprint are implemented on `feat/live-tmview-api`. Live proxy verification and the public deployment remain pending credentials.
 
-## Planned Endpoints
+## Endpoints
 
-- `GET /search?q=<term>&page=<n>` - live TMview results in the assignment contract.
-- `GET /health` - service status and public IP observed through the same proxy path.
+- `GET /search?q=<term>&page=<n>` — validates `q` (1–200 characters) and optional `page` (1–10,000), then returns live TMview results, proxy egress evidence, and a UTC fetch timestamp.
+- `GET /health` — confirms the configured proxy path and returns its observed public IP.
+
+Both routes send `Cache-Control: no-store`. Missing or invalid proxy configuration fails closed; the service never falls back to direct egress.
+
+## Local setup
+
+Requirements: Node.js 26.13.1 and npm.
+
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Set `PROXY_URLS` in `.env.local` to one or more comma-separated authenticated HTTP(S) proxy URLs. Never commit that file.
+
+```bash
+curl "http://localhost:3000/health"
+curl "http://localhost:3000/search?q=nike&page=1"
+```
+
+Without `PROXY_URLS`, `/health` returns `503` and `/search` returns `502` without making a direct outbound request.
+
+## Verification
+
+```bash
+npm run verify
+```
+
+The gate runs ESLint, TypeScript, 47 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, Webshare, or the IP-echo service.
+
+## Zero-cost deployment
+
+`render.yaml` defines one Render Free Node service. Create it as a Blueprint, keep the workspace without a payment method, and enter `PROXY_URLS` as a secret when prompted. Render suspends a no-payment-method workspace at exhausted free limits instead of billing it; free services sleep after 15 minutes idle and can take about one minute to wake.
+
+Use only Webshare's no-card free allocation (10 shared proxies, 1 GB/month). See [the runbook](docs/runbook.md) for exact deployment, smoke-test, rollback, and removal steps.
 
 ## Architecture
 

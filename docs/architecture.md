@@ -26,7 +26,8 @@ The application is one stateless Next.js service. It has no database, queue, cac
 - `app/search/route.ts`: HTTP input/output only.
 - `app/health/route.ts`: proxy readiness evidence only.
 - `src/config.ts`: environment validation.
-- `src/proxy.ts`: round-robin selection and proxied JSON requests.
+- `src/proxy-client.ts`: round-robin selection and proxied JSON requests. The name avoids Next.js 16's reserved `proxy.ts` convention.
+- `src/runtime.ts`: one lazy process-local configuration and proxy pool shared by both live routes.
 - `src/tmview.ts`: TMview request and result normalization.
 - `src/http.ts`: stable public errors and response headers.
 
@@ -38,5 +39,13 @@ The application is one stateless Next.js service. It has no database, queue, cac
 - Upstream timeout: controlled `504`.
 - IP-echo failure: `/health` returns `503`.
 - Live routes use `Cache-Control: no-store`.
+
+## Request Flow
+
+`/search` validates query parameters before loading runtime configuration. A successful request waits the configured polite delay, sends one reduced TMview POST through the next proxy dispatcher, validates and normalizes the response, then obtains egress evidence through the same proxy pool. No response is cached or persisted.
+
+`/health` makes only the proxied IP-echo request. Both routes use the same process-local round-robin pool; a one-entry pool supports a provider-managed rotating gateway.
+
+The static `/` page contains usage instructions and makes no automatic API calls.
 
 Implementation details remain governed by the approved design and plan.

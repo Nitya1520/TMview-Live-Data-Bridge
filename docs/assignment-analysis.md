@@ -20,6 +20,8 @@ The supplied HAR shows TMview loading result data separately from the HTML page:
 
 The first recorded `nike` response reported 15,989 total results and 30 rows. This is research evidence, not a fixture or expected live total.
 
+The implementation sends only `ST13`, `tmName`, `tmOffice`, `applicationNumber`, `applicationDate`, `tradeMarkStatus`, `niceClass`, and `applicantName`; it does not reproduce TMview's facet or detail calls.
+
 ## Required Mapping
 
 | Public field | TMview field |
@@ -41,3 +43,13 @@ The first recorded `nike` response reported 15,989 total results and 30 rows. Th
 - No automatic retry loop.
 - No cache, hardcoded response, browser automation, or authentication bypass.
 - Raw HAR and personal email/PDF inputs stay outside Git.
+
+## Implemented Contract Evidence
+
+- Query trimming and valid Unicode preservation are covered by tests.
+- Missing, blank, or over-200-character queries return deterministic `400` errors.
+- Missing page defaults to `1`; zero, negative, decimal, non-numeric, and over-10,000 values return `400`.
+- Invalid upstream JSON or response shapes return generic upstream errors without bodies or proxy credentials.
+- `count` is calculated from the returned rows, not trusted from upstream metadata.
+
+Live totals, exit IPs, and timestamps remain pending the credentialed smoke test; none are fabricated from the supplied HAR.
