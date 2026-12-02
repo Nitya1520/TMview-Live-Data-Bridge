@@ -9,11 +9,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 26.13.1
-      - key: PROXY_URLS
+      - key: SCRAPER_API_KEY
         sync: false
       - key: OUTBOUND_TIMEOUT_MS
-        value: 12000
+        value: 70000
       - key: POLITE_DELAY_MS
         value: 250
       - key: IP_ECHO_URL
-        value: https://api.ipify.org?format=json
+        value: https://httpbin.org/ip

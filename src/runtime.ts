@@ -38,6 +38,14 @@ export function requireIp(value: unknown): string {
   return ip;
 }
 
+export function requireEgressIp(response: unknown): string {
+  if (!response || typeof response !== "object") {
+    throw new Error("IP echo returned an invalid response");
+  }
+  const evidence = response as Record<string, unknown>;
+  return requireIp(evidence.ip ?? evidence.origin);
+}
+
 export async function getEgressIp(
   current: Runtime,
   proxy: ProxySource = current.proxyPool,
@@ -48,9 +56,5 @@ export async function getEgressIp(
     proxy,
     current.config.outboundTimeoutMs,
   );
-  if (!response || typeof response !== "object") {
-    throw new Error("IP echo returned an invalid response");
-  }
-
-  return requireIp((response as Record<string, unknown>).ip);
+  return requireEgressIp(response);
 }

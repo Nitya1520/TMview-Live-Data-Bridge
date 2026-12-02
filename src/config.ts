@@ -8,7 +8,7 @@ export interface AppConfig {
 
 type ConfigEnvironment = Readonly<Record<string, string | undefined>>;
 
-const DEFAULT_IP_ECHO_URL = "https://api.ipify.org?format=json";
+const DEFAULT_IP_ECHO_URL = "https://httpbin.org/ip";
 
 function integerSetting(
   env: ConfigEnvironment,

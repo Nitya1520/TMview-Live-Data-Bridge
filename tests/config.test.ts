@@ -60,7 +60,7 @@ describe("loadConfig", () => {
     ]);
     expect(config.outboundTimeoutMs).toBe(12_000);
     expect(config.politeDelayMs).toBe(250);
-    expect(config.ipEchoUrl).toBe("https://api.ipify.org/?format=json");
+    expect(config.ipEchoUrl).toBe("https://httpbin.org/ip");
   });
 
   it("accepts explicit non-secret settings", () => {

@@ -8,18 +8,18 @@ TMview loads results through JSON, not the page HTML. DevTools/HAR showed `POST 
 
 ## What Broke First and the Fix
 
-The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 55 tests, lint, typecheck, and production build.
+The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 60 tests, lint, typecheck, and production build.
 
 ## Proxy and Rotation
 
-The application uses request-scoped Undici `ProxyAgent` dispatchers and a process-local round-robin pool. A shared gate accepts 10 live calls per minute and one in-flight call; a 100-call fake-backed burst admitted one and returned `429` for 99 without external traffic. Missing, malformed, unavailable, or timed-out proxy configuration fails closed; there is no direct fallback or retry loop. Two credentialed `/health` calls succeeded through distinct Webshare exits, proving local rotation without recording credentials or endpoints.
+The application prefers ScraperAPI's verified HTTPS residential endpoint and retains request-scoped Undici `ProxyAgent` dispatchers as a legacy fallback. Every provider request sets `premium=true`, `max_cost=10`, and `keep_headers=true`. A bounded viability request returned 15,989 live TMview results; automated tests use mocks and spend no credits. A shared gate accepts 10 live calls per minute and one in-flight call; a 100-call fake-backed burst admitted one and returned `429` for 99 without external traffic. Missing, malformed, unavailable, or timed-out proxy configuration fails closed; there is no direct fallback or retry loop.
 
 ## Deployment and Secrets
 
-The committed Blueprint defines one Render Free Node service with no database or paid add-on. The deployment workspace must have no payment method so exhausted free limits suspend service/builds instead of billing. `PROXY_URLS` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. Deployment is paused: TMview returned its HTML `Request Rejected` page through working free shared exits, an exact replay of the captured request, and one disposable Cloudflare Worker request. Publishing a service whose required search route is known to fail would misrepresent completion.
+The committed Blueprint defines one Render Free Node service with no database or paid add-on. The deployment workspace must have no payment method so exhausted free limits suspend service/builds instead of billing. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. Local `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp. Public deployment remains pending until the reviewed branch is merged.
 
 ## Limitations
 
 - Render Free cold starts after inactivity.
-- The tested free Webshare and Cloudflare datacenter exits are rejected by TMview; a no-card residential proxy allocation lasting at least five days is still required.
+- The ScraperAPI trial is credit-limited and expires after seven days; `/health` costs up to 10 credits and `/search` up to 20.
 - No automatic retry or cache by design, to remain gentle and return genuinely live data.

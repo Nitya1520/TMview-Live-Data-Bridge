@@ -4,23 +4,24 @@
 
 Use Render Free with no payment method attached. Do not upgrade the service, add paid resources, or configure artificial keep-alive traffic. Recheck [Render Free limits](https://render.com/docs/free) immediately before deployment.
 
-Use only a proxy allocation that requires no payment method and cannot create overage charges. The tested Webshare free shared exits are not deployable because TMview rejects them. Recheck the selected provider's current terms and five-day allowance immediately before creating credentials.
+Use the no-card ScraperAPI trial only. It advertises 5,000 credits for seven days, covering the required five-day window when activation is timed with submission. Do not add a payment method or convert the account to a paid plan.
 
 GitHub Actions is zero cost on standard hosted runners while this repository is public. Recheck [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage) before enabling CI.
 
 ## Required Runtime Configuration
 
-- `PROXY_URLS`: secret comma-separated HTTP proxy endpoints.
-- `OUTBOUND_TIMEOUT_MS`: optional; planned default `12000`.
+- `SCRAPER_API_KEY`: preferred secret trial credential.
+- `PROXY_URLS`: optional legacy comma-separated HTTP proxy endpoints, used only when no ScraperAPI key exists.
+- `OUTBOUND_TIMEOUT_MS`: optional; deployment default `70000` because provider requests can take up to 60 seconds.
 - `POLITE_DELAY_MS`: optional; default `250`.
-- `IP_ECHO_URL`: optional; default `https://api.ipify.org?format=json`.
+- `IP_ECHO_URL`: optional; default `https://httpbin.org/ip`.
 
 ## Deployment
 
 1. Keep the Render workspace without a payment method.
 2. In Render, choose **New → Blueprint** and connect this public GitHub repository.
 3. Confirm the Blueprint selects `plan: free`, one service, branch `main`, build `npm ci && npm run build`, and start `npm start`. Do not configure `/health` as Render's periodic HTTP probe: the assignment endpoint intentionally calls an external proxy and would consume free bandwidth every few seconds. The Blueprint relies on Render's default TCP probe.
-4. When prompted for `PROXY_URLS`, paste only proxy URLs that have already passed one bounded local TMview search. Do not paste them into Git, a PR, logs, screenshots, or documentation.
+4. When prompted for `SCRAPER_API_KEY`, paste the trial key. Do not paste it into Git, a PR, logs, screenshots, or documentation.
 5. Confirm `NODE_VERSION=26.13.1`; leave the non-secret timeout, delay, and IP-echo defaults from `render.yaml`.
 6. Deploy and record the Render revision and public `.onrender.com` URL in the submission evidence.
 
@@ -30,8 +31,8 @@ Do not add a database, persistent disk, paid plan, custom monitor, preview servi
 
 After automated verification passes, the allowed final smoke sequence is:
 
-1. Locally call `/health` twice to exercise two proxy selections; record only whether the observed IPs differ.
-2. Locally call `/search?q=nike&page=1` once; verify `count <= 30`, all nine result fields, the live timestamp, and egress IP.
+1. Locally call `/health` once; record only that a valid observed IP was returned (up to 10 credits).
+2. Locally call `/search?q=nike&page=1` once; verify `count <= 30`, all nine result fields, the live timestamp, and egress IP (up to 20 credits).
 3. After deployment, call `/health` once and `/search?q=nike&page=1` once.
 4. Sanitize saved examples: keep no credential, proxy endpoint, raw upstream body, or incidental personal data beyond the required public trademark fields.
 
@@ -42,7 +43,10 @@ After automated verification passes, the allowed final smoke sequence is:
 - Five bounded diagnostic TMview attempts followed: working free shared exits received TMview's HTML `Request Rejected` response even with the captured request shape, and one exit timed out.
 - One disposable Cloudflare Worker viability request reached TMview from a separate zero-cost network and received the same rejection. The Worker was not adopted because it neither solved access nor satisfied the configured-proxy design.
 - The automated bounded-load check issued 100 simultaneous `/search` calls against a delayed fake upstream: one was admitted and 99 received `429`; no external request was made.
-- Deployment remains stopped under the rule below; no direct fallback, browser automation, paid resource, or access-control workaround was used.
+- One bounded ScraperAPI HTTPS viability request returned live TMview JSON with 15,989 total results and 30 rows. The dashboard showed 20 credits consumed by viability checks.
+- The first IP-evidence check exposed an incompatible ipify response. One HTTPBin diagnostic isolated the standard `origin` shape; both failed safely with `503` and no credential leakage.
+- After the parser fix, one local `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, egress `181.176.231.192`, and timestamp `2026-12-02T10:12:53.687Z`.
+- No provider calls are made by automated tests. Deployed route evidence remains pending; do not repeat the local smoke.
 
 ## Traffic Guardrail
 
@@ -53,6 +57,6 @@ Expected cold-start behavior: after 15 minutes without inbound traffic, the firs
 ## Rollback and Removal
 
 - Render Free permits rollback to the two most recent previous deploys. Select the last known-good revision in the dashboard, then repeat exactly one `/health` and one `/search` smoke request.
-- If proxy credentials are exposed, rotate them in Webshare first, replace the Render secret, redeploy, and inspect Git history before declaring containment.
+- If the ScraperAPI key is exposed, revoke it with the provider, replace the Render secret, redeploy, and inspect Git history before declaring containment.
 - Record submission time and the required removal time five days later. At removal, delete the Render service and revoke or rotate the assignment proxy credentials.
 - If live verification shows TMview blocks every free shared IP, stop and document the limitation; do not bypass access controls or silently use direct Render egress.

@@ -9,8 +9,8 @@ Reviewer
 Render Free HTTPS service
    +-- GET /              static usage information
    +-- shared gate        10 accepted live calls/minute, 1 in flight
-   +-- GET /health        gate -> proxy -> IP echo
-   `-- GET /search        validate -> gate -> delay -> proxy -> TMview -> normalize
+   +-- GET /health        gate -> ScraperAPI HTTPS -> IP echo
+   `-- GET /search        validate -> gate -> delay -> ScraperAPI HTTPS -> TMview -> normalize
 ```
 
 The application is one stateless Next.js service. It has no database, queue, cache, background job, or persistent filesystem dependency.
@@ -20,14 +20,14 @@ The application is one stateless Next.js service. It has no database, queue, cac
 - Query parameters are untrusted and validated before outbound work.
 - Environment configuration is untrusted and must fail closed when proxy settings are absent or malformed.
 - TMview and IP-echo responses are untrusted and validated before returning public JSON.
-- Proxy credentials are secrets and must never enter Git, logs, errors, or responses.
+- Proxy credentials and `SCRAPER_API_KEY` are secrets and must never enter Git, logs, errors, or responses.
 
 ## Runtime Boundaries
 
 - `app/search/route.ts`: HTTP input/output only.
 - `app/health/route.ts`: proxy readiness evidence only.
 - `src/config.ts`: environment validation.
-- `src/proxy-client.ts`: round-robin selection and proxied JSON requests. The name avoids Next.js 16's reserved `proxy.ts` convention.
+- `src/proxy-client.ts`: ScraperAPI HTTPS rewriting plus legacy round-robin HTTP-proxy requests. The name avoids Next.js 16's reserved `proxy.ts` convention.
 - `src/request-gate.ts`: one process-wide fixed-window and concurrency gate shared by both live routes.
 - `src/runtime.ts`: one lazy process-local configuration and proxy pool shared by both live routes.
 - `src/tmview.ts`: TMview request and result normalization.
@@ -45,9 +45,9 @@ The application is one stateless Next.js service. It has no database, queue, cac
 
 ## Request Flow
 
-`/search` validates query parameters before consuming limiter capacity. A successful request enters the shared gate, selects one proxy, waits the configured polite delay, sends one reduced TMview POST through that dispatcher, validates and normalizes the response, then obtains egress evidence through the same dispatcher. The pool advances once per search so the reported IP belongs to the proxy that carried the TMview call. No response is cached or persisted.
+`/search` validates query parameters before consuming limiter capacity. A successful request enters the shared gate, selects one outbound provider, waits the configured polite delay, sends one reduced TMview POST, validates and normalizes the response, then obtains egress evidence through the same provider. ScraperAPI may choose a different residential exit for each provider request, so the reported IP proves the configured provider path rather than the exact TMview exit. No response is cached or persisted.
 
-`/health` enters the same gate, makes only the proxied IP-echo request, and rejects values that are not valid IPv4 or IPv6 addresses. Both routes use the same process-local round-robin pool; a one-entry pool supports a provider-managed rotating gateway. The limiter is deliberately process-local because the zero-cost Blueprint runs one instance; a multi-instance deployment would require a shared external limiter.
+`/health` enters the same gate, makes only the proxied IP-echo request, and rejects values that are not valid IPv4 or IPv6 addresses. `SCRAPER_API_KEY` takes precedence when both credential modes exist; absent a key, the process-local legacy proxy pool remains available. The limiter is deliberately process-local because the zero-cost Blueprint runs one instance; a multi-instance deployment would require a shared external limiter.
 
 The static `/` page contains usage instructions and makes no automatic API calls.
 

@@ -52,12 +52,12 @@
 
 ## ADR-007: Do not deploy a known-broken proxy path
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-010 after successful residential verification
 - **Date:** 2026-12-02
 - **Decision:** Pause deployment until `/search` succeeds through a compliant proxy. Do not use direct egress, browser automation, or an access-control workaround.
 - **Evidence:** Two local health calls succeeded through distinct Webshare exits. TMview returned its HTML `Request Rejected` page through working free shared exits, including a replay matching the captured browser request shape; one free exit timed out. Six TMview attempts were made in total: one application smoke test and five bounded diagnostics.
 - **Reason:** The assignment requires live proxy-routed data. Deploying a service already known to return `502` would be misleading, while bypassing TMview controls would violate the approved design.
-- **Trade-off:** The public URL remains pending until a zero-cost proxy accepted by TMview is available or the owner explicitly changes the cost constraint.
+- **Outcome:** The rule prevented deployment of the rejected datacenter path. ADR-010 supplies the accepted zero-cost residential path.
 
 ## ADR-008: Reject a Cloudflare Worker relay after a bounded spike
 
@@ -76,3 +76,14 @@
 - **Reason:** A public endpoint must not allow bursts to hammer TMview or exhaust the free proxy allocation. The single-instance Render Blueprint makes a process-local gate sufficient without a paid datastore.
 - **Evidence:** Unit tests cover window and concurrency rejection plus failure recovery. A bounded fake-backed burst of 100 concurrent `/search` calls admitted one upstream operation and rejected 99 without network traffic.
 - **Trade-off:** Limits reset on restart and are not coordinated across instances. A multi-instance deployment must use a shared limiter before scaling.
+
+## ADR-010: Use ScraperAPI's bounded HTTPS residential path
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Decision:** Prefer `SCRAPER_API_KEY` and route outbound requests through `https://api.scraperapi.com/` with `premium=true`, `max_cost=10`, and `keep_headers=true`. Keep `PROXY_URLS` as a legacy fallback.
+- **Evidence:** One bounded HTTPS request returned live TMview JSON with 15,989 total results and 30 rows. The trial dashboard showed 20 of 5,000 credits consumed after viability testing; no further provider calls are used for automated development tests.
+- **Reason:** The HTTPS endpoint preserves TLS verification, forwards the discovered POST request, and reaches TMview through provider-managed residential rotation.
+- **Rejected:** ScraperAPI's raw proxy port because Node rejected its certificate chain and provider examples require disabling verification. TLS verification will not be weakened.
+- **Trade-off:** Premium calls cost up to 10 credits each. `/health` uses one call; `/search` uses two because egress evidence is fetched separately. The seven-day trial must cover the required five-day availability window.
+- **Local verification:** `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, residential egress evidence, and timestamp `2026-12-02T10:12:53.687Z`.
