@@ -10,7 +10,7 @@ The application is live on Render Free and verified through ScraperAPI's residen
 - Search: `https://tmview-live-data-bridge.onrender.com/search?q=nike&page=1`
 - Health: `https://tmview-live-data-bridge.onrender.com/health`
 
-PR #5 adds an explicit-submit search form, readable result cards, and previous/next page controls. It never searches on page load or while typing. Public UI publication remains pending until that PR is merged and Render finishes its automatic deployment.
+The deployed dashboard (`d8f1b96`, UI commit `fcb665d`) provides an explicit-submit search form, readable result cards, and previous/next page controls. It never searches on page load or while typing. A root-only check on the live service confirmed the search form is published without calling live API routes.
 
 ## Endpoints
 

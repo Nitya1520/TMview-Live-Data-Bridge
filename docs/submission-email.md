@@ -1,6 +1,6 @@
 # Submission Email
 
-> Status: API evidence is complete; wait for PR #5 UI publication, replace `<College>`, and confirm the hard-zero billing checklist before sending.
+> Status: API and UI deployment evidence are complete; confirm Render Billing has no payment method, replace `<College>`, and complete the final checklist before sending.
 
 **To:** `aditya@clawlaw.in`, `claw.lawyers@gmail.com`
 
@@ -53,7 +53,7 @@ Sanitized observed `/search?q=nike&page=1` excerpt:
 
 The observed response contained 29 additional result objects omitted here for brevity.
 
-Implementation notes: PR #5 adds click-only live search, readable result cards, and pagination without making requests on page load or while typing. The service fetches TMview live on every search and routes both TMview and IP-evidence traffic through the same configured provider path. ScraperAPI manages residential exit rotation, so the reported IP is path evidence rather than a claim that both provider requests used the exact same exit. The application fails closed without proxy configuration, and secrets are environment variables that are absent from the repository.
+Implementation notes: The live dashboard at `https://tmview-live-data-bridge.onrender.com` provides click-only live search, readable result cards, and pagination without making requests on page load or while typing. The service fetches TMview live on every search and routes both TMview and IP-evidence traffic through the same configured provider path. ScraperAPI manages residential exit rotation, so the reported IP is path evidence rather than a claim that both provider requests used the exact same exit. The application fails closed without proxy configuration, and secrets are environment variables that are absent from the repository.
 
 Regards,
 

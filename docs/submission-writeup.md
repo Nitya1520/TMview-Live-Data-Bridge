@@ -16,7 +16,7 @@ The application prefers ScraperAPI's verified HTTPS residential endpoint and ret
 
 ## Deployment and Secrets
 
-The committed Blueprint deployed one Render Free Node service at `https://tmview-live-data-bridge.onrender.com` with no database or paid add-on. PR #5 adds explicit-submit live search, readable cards, and pagination without calls on load or input; its public UI check remains pending merge and automatic deployment. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. The deployed `/health` returned residential egress evidence, and `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
+The committed Blueprint deployed one Render Free Node service (`srv-dc7v8015efls739rlvo0`) at `https://tmview-live-data-bridge.onrender.com` with no database or paid add-on. The merged dashboard (`d8f1b96`, UI commit `fcb665d`) provides explicit-submit live search, readable cards, and pagination without calls on load or input; a root-only check confirmed the live search form. `SCRAPER_API_KEY` is a dashboard secret and `.env*`, the supplied PDFs, HAR, and local evidence are excluded from Git. The no-card provider trial advertises 5,000 credits for seven days, which covers the required five-day availability window. The deployed `/health` returned residential egress evidence, and `/search?q=nike&page=1` returned 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
 
 ## Limitations
 
