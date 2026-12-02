@@ -4,13 +4,40 @@ import { loadConfig } from "@/src/config";
 
 describe("loadConfig", () => {
   it.each([undefined, "", "   ", ",,"])(
-    "fails closed when PROXY_URLS is %p",
+    "fails closed when both credential modes are absent and PROXY_URLS is %p",
     (proxyUrls) => {
       expect(() => loadConfig({ PROXY_URLS: proxyUrls })).toThrow(
-        "PROXY_URLS must contain at least one HTTP(S) proxy URL",
+        "SCRAPER_API_KEY or PROXY_URLS must be configured",
       );
     },
   );
+
+  it("accepts a ScraperAPI key without legacy proxy URLs", () => {
+    const config = loadConfig({ SCRAPER_API_KEY: "test-api-key" });
+
+    expect(config.scraperApiKey).toBe("test-api-key");
+    expect(config.proxyUrls).toEqual([]);
+  });
+
+  it("retains ScraperAPI as the preferred mode when legacy proxies coexist", () => {
+    const config = loadConfig({
+      SCRAPER_API_KEY: "test-api-key",
+      PROXY_URLS: "http://legacy.example:8080",
+    });
+
+    expect(config.scraperApiKey).toBe("test-api-key");
+    expect(config.proxyUrls).toEqual([]);
+  });
+
+  it("ignores an unused malformed legacy proxy when ScraperAPI is selected", () => {
+    const config = loadConfig({
+      SCRAPER_API_KEY: "test-api-key",
+      PROXY_URLS: "socks5://stale.example:1080",
+    });
+
+    expect(config.scraperApiKey).toBe("test-api-key");
+    expect(config.proxyUrls).toEqual([]);
+  });
 
   it.each(["not-a-url", "socks5://user:secret@proxy.example:1080"])(
     "rejects malformed or unsupported proxy value %p without echoing it",
@@ -41,7 +68,7 @@ describe("loadConfig", () => {
     ]);
     expect(config.outboundTimeoutMs).toBe(12_000);
     expect(config.politeDelayMs).toBe(250);
-    expect(config.ipEchoUrl).toBe("https://api.ipify.org/?format=json");
+    expect(config.ipEchoUrl).toBe("https://httpbin.org/ip");
   });
 
   it("accepts explicit non-secret settings", () => {

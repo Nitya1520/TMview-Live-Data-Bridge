@@ -27,7 +27,7 @@ Example observed `/search?q=nike&page=1` response:
 [PASTE_SANITIZED_OBSERVED_JSON]
 ```
 
-Implementation notes: the service fetches TMview live on every call, routes TMview and IP-echo traffic through the same selected proxy, rotates configured proxies round-robin, and fails closed without proxy configuration. Secrets are environment variables and are not present in the repository.
+Implementation notes: the service fetches TMview live on every call and routes both TMview and IP-evidence traffic through the same configured provider path. ScraperAPI manages residential exit rotation, so the reported IP is path evidence rather than a claim that both provider requests used the exact same exit. The application fails closed without proxy configuration, and secrets are environment variables that are absent from the repository.
 
 Regards,
 

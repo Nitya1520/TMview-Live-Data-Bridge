@@ -14,12 +14,12 @@ Do not send the submission until every unchecked item has observed evidence. Nev
 
 ## Required Before Sending
 
-- [ ] Add no-card residential proxy URLs to the ignored `.env.local` and confirm the allocation lasts at least five days.
-- [ ] Run one local `/search?q=nike&page=1`; stop immediately if TMview rejects it.
+- [x] Add the no-card ScraperAPI key to ignored `.env.local`; the seven-day trial covers the required five-day window.
+- [x] Run the bounded local verification: `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 rows, residential egress evidence, and a live timestamp.
 - [ ] Confirm the Render account has no payment method, deploy `main`, and record the public base URL.
 - [ ] Call the deployed `/health` once and `/search?q=nike&page=1` once.
 - [ ] Paste sanitized observed JSON into the email template; never include proxy URLs or credentials.
-- [ ] Replace the PDF limitation paragraph only if the live smoke test succeeds, then regenerate and visually inspect the PDF.
+- [ ] Regenerate and visually inspect the PDF after final live evidence is recorded.
 - [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission – Nitya Patel, <College>`.
 - [ ] Record the send time and remove the service five days later.
 

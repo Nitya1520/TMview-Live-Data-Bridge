@@ -4,7 +4,7 @@ A zero-cost, proxy-routed API bridge for live public trademark results from TMvi
 
 ## Status
 
-The application, tests, CI gate, and zero-cost Render Blueprint are merged on `main`. Local Webshare verification confirmed rotation through two distinct free proxy exits, but TMview rejected the shared exits with its access-control page. A disposable Cloudflare Worker viability test reached TMview from a separate zero-cost network and received the same rejection. Public deployment is paused rather than publishing a knowingly non-functional search endpoint.
+The application integration is complete and locally verified through ScraperAPI's residential HTTPS path. On 2 December 2026, `/search?q=nike&page=1` returned 15,989 total results, 30 normalized rows, residential egress evidence, and a fresh UTC timestamp. Render deployment remains pending until this reviewed branch is merged into `main`.
 
 ## Endpoints
 
@@ -23,14 +23,14 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Set `PROXY_URLS` in `.env.local` to one or more comma-separated authenticated HTTP(S) proxy URLs. Never commit that file.
+Set `SCRAPER_API_KEY` in `.env.local`. The legacy `PROXY_URLS` setting remains available only when the key is absent. Never commit `.env.local`.
 
 ```bash
 curl "http://localhost:3000/health"
 curl "http://localhost:3000/search?q=nike&page=1"
 ```
 
-Without `PROXY_URLS`, `/health` returns `503` and `/search` returns `502` without making a direct outbound request.
+Without either credential mode, `/health` returns `503` and `/search` returns `502` without making a direct outbound request.
 
 ## Verification
 
@@ -38,20 +38,20 @@ Without `PROXY_URLS`, `/health` returns `503` and `/search` returns `502` withou
 npm run verify
 ```
 
-The gate runs ESLint, TypeScript, 55 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
+The gate runs ESLint, TypeScript, 61 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
 
 ## Zero-cost deployment
 
-`render.yaml` defines one Render Free Node service. Create it as a Blueprint, keep the workspace without a payment method, and enter `PROXY_URLS` as a secret when prompted. Render suspends a no-payment-method workspace at exhausted free limits instead of billing it; free services sleep after 15 minutes idle and can take about one minute to wake.
+`render.yaml` defines one Render Free Node service. Create it as a Blueprint, keep the workspace without a payment method, and enter `SCRAPER_API_KEY` as a secret when prompted. Render suspends a no-payment-method workspace at exhausted free limits instead of billing it; free services sleep after 15 minutes idle and can take about one minute to wake.
 
-Use only a no-card proxy allocation that cannot create overage charges and has passed one bounded local TMview search. The tested Webshare free shared exits are rejected by TMview and must not be deployed. See [the runbook](docs/runbook.md) for exact deployment, smoke-test, rollback, and removal steps.
+ScraperAPI's no-card trial advertises 5,000 credits for seven days. Every provider request is capped with `max_cost=10`; `/health` uses one provider request and `/search` uses two. The application adds no retries, although ScraperAPI may retry internally within the 70-second timeout. See [the runbook](docs/runbook.md) for the exact credit budget, deployment, smoke test, rollback, and removal steps.
 
 ## Architecture
 
 - Next.js App Router with TypeScript
 - One stateless Node.js web service
 - Render Free without a payment method for hard-zero hosting cost
-- Free Webshare HTTP proxies for outbound rotation
+- ScraperAPI trial HTTPS endpoint for residential rotation, with legacy HTTP-proxy fallback
 - GitHub Actions on a public repository for zero-cost CI
 
 See [the design](docs/superpowers/specs/2026-12-02-tmview-live-data-bridge-design.md), [implementation plan](docs/superpowers/plans/2026-12-02-tmview-live-data-bridge.md), [architecture](docs/architecture.md), and [decisions](docs/decisions.md).

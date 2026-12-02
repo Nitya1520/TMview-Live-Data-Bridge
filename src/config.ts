@@ -1,5 +1,6 @@
 export interface AppConfig {
   readonly proxyUrls: readonly URL[];
+  readonly scraperApiKey?: string;
   readonly outboundTimeoutMs: number;
   readonly politeDelayMs: number;
   readonly ipEchoUrl: string;
@@ -7,7 +8,7 @@ export interface AppConfig {
 
 type ConfigEnvironment = Readonly<Record<string, string | undefined>>;
 
-const DEFAULT_IP_ECHO_URL = "https://api.ipify.org?format=json";
+const DEFAULT_IP_ECHO_URL = "https://httpbin.org/ip";
 
 function integerSetting(
   env: ConfigEnvironment,
@@ -37,18 +38,21 @@ function httpUrl(raw: string, errorMessage: string): URL {
 }
 
 export function loadConfig(env: ConfigEnvironment = process.env): AppConfig {
+  const scraperApiKey = env.SCRAPER_API_KEY?.trim() || undefined;
   const entries = (env.PROXY_URLS ?? "")
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
 
-  if (entries.length === 0) {
-    throw new Error("PROXY_URLS must contain at least one HTTP(S) proxy URL");
+  if (!scraperApiKey && entries.length === 0) {
+    throw new Error("SCRAPER_API_KEY or PROXY_URLS must be configured");
   }
 
-  const proxyUrls = entries.map((entry) =>
-    httpUrl(entry, "PROXY_URLS contains an invalid proxy URL"),
-  );
+  const proxyUrls = scraperApiKey
+    ? []
+    : entries.map((entry) =>
+        httpUrl(entry, "PROXY_URLS contains an invalid proxy URL"),
+      );
   const ipEchoUrl = httpUrl(
     env.IP_ECHO_URL?.trim() || DEFAULT_IP_ECHO_URL,
     "IP_ECHO_URL must be a valid HTTP(S) URL",
@@ -56,6 +60,7 @@ export function loadConfig(env: ConfigEnvironment = process.env): AppConfig {
 
   return Object.freeze({
     proxyUrls: Object.freeze(proxyUrls),
+    scraperApiKey,
     outboundTimeoutMs: integerSetting(env, "OUTBOUND_TIMEOUT_MS", 12_000, 1),
     politeDelayMs: integerSetting(env, "POLITE_DELAY_MS", 250, 0),
     ipEchoUrl,

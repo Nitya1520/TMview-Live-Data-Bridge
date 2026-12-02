@@ -26,20 +26,22 @@
 - The source assignment and email PDFs were rechecked against the final deliverables: live URLs plus example JSON, repository link, and a write-up of at most 1.5 pages.
 - A submission email template, final checklist, and one-page PDF write-up are prepared without claiming unavailable live evidence.
 - A process-wide live-request gate now admits at most 10 combined `/search` and `/health` calls per minute and one in-flight call. A bounded 100-request fake-backed burst admitted one request and returned `429` for the other 99 without external traffic.
+- A bounded ScraperAPI HTTPS viability request returned live TMview JSON with 15,989 total results and 30 rows through its residential path.
+- ScraperAPI integration now preserves the existing route contracts, verified TLS, fail-closed behavior, and legacy HTTP-proxy fallback. All new tests use mocks and consume no trial credits.
+- Local `/search?q=nike&page=1` returned HTTP `200` with 15,989 total results, 30 normalized rows, residential egress `181.176.231.192`, and timestamp `2026-12-02T10:12:53.687Z`.
+- The IP-evidence default now uses ScraperAPI's HTTPBin-compatible response and validates either standard `ip` or `origin` JSON without weakening input validation.
 
 ## Current
 
-- Proxy rotation is verified. Live TMview search and deployment are blocked by TMview rejecting both tested zero-cost datacenter paths.
+- ScraperAPI integration and the local live search are verified. Render deployment is next after the reviewed branch reaches `main`.
 
 ## Next
 
-- Provide a no-card residential proxy trial that remains free for the required five-day availability window. Account creation may require owner-controlled SMS verification.
-- Repeat one local search only after the proxy path changes.
-- Deploy one Render Free revision only after local `/search` succeeds, then record sanitized evidence and complete the live URL documentation.
+- Open, review, and merge the ScraperAPI pull request.
+- Deploy one Render Free revision, then run exactly one deployed `/health` and `/search` sequence and record sanitized evidence.
 
 ## Blockers
 
-- TMview returns an HTML access-control rejection through the working Webshare free shared exits and a disposable Cloudflare Worker; direct fallback and browser automation are intentionally forbidden.
 - Deployment needs a Render account with no payment method attached.
 
 ## Known Limitations
@@ -47,3 +49,4 @@
 - Render Free cold starts may take about one minute after 15 minutes idle.
 - The tested free shared datacenter exits are blocked by TMview despite successful IP-echo traffic.
 - `/search` performs one TMview request plus one proxy IP-echo request so the response can include observed egress evidence.
+- ScraperAPI's trial is limited to seven days and 5,000 credits. The dashboard showed 20 credits before final verification; two bounded health diagnostics and one successful search used at most 40 more credits.

@@ -40,7 +40,7 @@ The implementation sends only `ST13`, `tmName`, `tmOffice`, `applicationNumber`,
 
 - One TMview request per bridge search call.
 - Small delay and bounded timeout.
-- No automatic retry loop.
+- No application-level retry loop; the selected provider may retry internally within its bounded request.
 - No cache, hardcoded response, browser automation, or authentication bypass.
 - Raw HAR and personal email/PDF inputs stay outside Git.
 
@@ -52,4 +52,4 @@ The implementation sends only `ST13`, `tmName`, `tmOffice`, `applicationNumber`,
 - Invalid upstream JSON or response shapes return generic upstream errors without bodies or proxy credentials.
 - `count` is calculated from the returned rows, not trusted from upstream metadata.
 
-Two credentialed health calls observed distinct proxy exit IPs. Successful TMview totals, search timestamps, and deployment evidence remain pending; none are fabricated from the supplied HAR.
+Earlier Webshare health checks observed distinct proxy exits but TMview rejected those datacenter IPs. On 2 December 2026, the implemented ScraperAPI residential path returned 15,989 live TMview results, 30 normalized rows, egress evidence, and a fresh timestamp. Deployment evidence remains pending; none is fabricated from the supplied HAR.
