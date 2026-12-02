@@ -10,7 +10,7 @@ The application is live on Render Free and verified through ScraperAPI's residen
 - Search: `https://tmview-live-data-bridge.onrender.com/search?q=nike&page=1`
 - Health: `https://tmview-live-data-bridge.onrender.com/health`
 
-The dashboard includes an explicit-submit search form, readable result cards, and previous/next page controls. It never searches on page load or while typing, so viewing the dashboard consumes no provider credits.
+PR #5 adds an explicit-submit search form, readable result cards, and previous/next page controls. It never searches on page load or while typing. Public UI publication remains pending until that PR is merged and Render finishes its automatic deployment.
 
 ## Endpoints
 
@@ -44,7 +44,7 @@ Without either credential mode, `/health` returns `503` and `/search` returns `5
 npm run verify
 ```
 
-The gate runs ESLint, TypeScript, 66 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
+The gate runs ESLint, TypeScript, 72 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
 
 ## Zero-cost deployment
 

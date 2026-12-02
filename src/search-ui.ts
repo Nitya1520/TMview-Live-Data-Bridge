@@ -23,18 +23,32 @@ function isSearchResult(value: unknown): value is SearchResult {
   );
 }
 
-function isSearchResponse(value: unknown): value is SearchResponse {
+function isSearchResponse(
+  value: unknown,
+  query: string,
+  page: number,
+): value is SearchResponse {
   if (!isRecord(value)) return false;
 
   return (
-    typeof value.query === "string" &&
+    value.query === query.trim() &&
+    value.page === page &&
     Number.isInteger(value.page) &&
+    page >= 1 &&
+    page <= 10_000 &&
     Number.isInteger(value.total_results) &&
+    (value.total_results as number) >= 0 &&
     Number.isInteger(value.count) &&
+    (value.count as number) >= 0 &&
+    (value.count as number) <= 30 &&
     Array.isArray(value.results) &&
+    value.count === value.results.length &&
+    (value.total_results as number) >= value.results.length &&
     value.results.every(isSearchResult) &&
     typeof value.egress_ip === "string" &&
-    typeof value.fetched_live_at === "string"
+    value.egress_ip.length > 0 &&
+    typeof value.fetched_live_at === "string" &&
+    !Number.isNaN(Date.parse(value.fetched_live_at))
   );
 }
 
@@ -71,8 +85,31 @@ export async function fetchLiveSearch(
   if (!response.ok) {
     throw new Error(publicErrorMessage(payload) ?? "Search failed");
   }
-  if (!isSearchResponse(payload)) {
+  if (!isSearchResponse(payload, query, page)) {
     throw new Error("Search returned an invalid response");
   }
   return payload;
+}
+
+export function createExclusiveSearchRunner() {
+  let active = false;
+
+  return async (operation: () => Promise<void>): Promise<boolean> => {
+    if (active) return false;
+    active = true;
+    try {
+      await operation();
+      return true;
+    } finally {
+      active = false;
+    }
+  };
+}
+
+export function searchResultMessage(response: SearchResponse): string {
+  if (response.count === 0) {
+    return `No trademarks matched page ${response.page}.`;
+  }
+  const noun = response.count === 1 ? "result" : "results";
+  return `Showing ${response.count} ${noun} on page ${response.page} from ${response.total_results} total matches.`;
 }

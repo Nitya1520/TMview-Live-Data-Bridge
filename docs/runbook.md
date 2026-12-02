@@ -55,6 +55,8 @@ After automated verification passes, the allowed final smoke sequence is:
 
 Loading `/` must not call `/search` or `/health`. Verify the form, labels, responsive cards, and public URLs through automated tests and a local static request only. A user-triggered submit or pagination click is a live search and costs up to 20 credits, so do not use it for visual regression checks.
 
+After PR #5 merges and Render auto-deploys, make one root-only request and confirm the search form is present. This check must not submit the form or call either live API route.
+
 ## Traffic Guardrail
 
 The single-instance service accepts at most 10 combined live-route calls in a fixed 60-second window and one in-flight live call. Excess calls return `429` with `Retry-After`; invalid `/search` input is rejected before consuming capacity. This gate protects TMview and the free proxy allowance, but it is process-local. Do not scale beyond one instance without replacing it with a shared limiter.

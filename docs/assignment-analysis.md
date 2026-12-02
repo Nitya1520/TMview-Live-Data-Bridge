@@ -53,4 +53,4 @@ The implementation sends only `ST13`, `tmName`, `tmOffice`, `applicationNumber`,
 - Invalid upstream JSON or response shapes return generic upstream errors without bodies or proxy credentials.
 - `count` is calculated from the returned rows, not trusted from upstream metadata.
 
-Earlier Webshare health checks observed distinct proxy exits but TMview rejected those datacenter IPs. On 2 December 2026, the implemented ScraperAPI residential path returned 15,989 live TMview results, 30 normalized rows, egress evidence, and a fresh timestamp. Deployment evidence remains pending; none is fabricated from the supplied HAR.
+Earlier Webshare health checks observed distinct proxy exits but TMview rejected those datacenter IPs. On 2 December 2026, the deployed ScraperAPI residential path returned 15,989 live TMview results, 30 normalized rows, egress evidence, and a fresh timestamp. API deployment evidence is complete; publication of the interactive dashboard remains pending PR #5 merge and a root-only check. None of this evidence is fabricated from the supplied HAR.

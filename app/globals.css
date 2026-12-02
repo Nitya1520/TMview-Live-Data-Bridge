@@ -132,6 +132,8 @@ button:focus-visible, .source-link:focus-visible {
   justify-content: space-between;
   gap: 1rem;
 }
+.result-card-heading > div { min-width: 0; }
+.result-card h3 { overflow-wrap: anywhere; }
 .result-office { margin: 0 0 .25rem; color: var(--accent) !important; font-weight: 800; }
 .status-badge {
   border: 1px solid #3e6659;
@@ -140,6 +142,8 @@ button:focus-visible, .source-link:focus-visible {
   font-size: .75rem;
   padding: .2rem .55rem;
   text-align: center;
+  max-width: 50%;
+  overflow-wrap: anywhere;
 }
 .result-card dl { display: grid; gap: .7rem; margin: 1.25rem 0; }
 .result-card dl div { border-top: 1px solid var(--border); padding-top: .55rem; }

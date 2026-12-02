@@ -1,8 +1,12 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
-import { fetchLiveSearch } from "@/src/search-ui";
+import {
+  createExclusiveSearchRunner,
+  fetchLiveSearch,
+  searchResultMessage,
+} from "@/src/search-ui";
 import type { SearchResponse } from "@/src/tmview";
 
 export function LiveSearch() {
@@ -12,27 +16,33 @@ export function LiveSearch() {
   const [data, setData] = useState<SearchResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const runExclusive = useRef(createExclusiveSearchRunner()).current;
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (data) summaryRef.current?.focus();
+  }, [data]);
 
   async function runSearch(nextQuery: string, nextPage: number) {
-    if (loading) return;
-
     const normalizedQuery = nextQuery.trim();
-    setLoading(true);
-    setError("");
-    setData(null);
+    await runExclusive(async () => {
+      setLoading(true);
+      setError("");
+      setData(null);
 
-    try {
-      const response = await fetchLiveSearch(normalizedQuery, nextPage);
-      setData(response);
-      setSubmittedQuery(normalizedQuery);
-      setPage(response.page);
-    } catch (searchError) {
-      setError(
-        searchError instanceof Error ? searchError.message : "Search failed",
-      );
-    } finally {
-      setLoading(false);
-    }
+      try {
+        const response = await fetchLiveSearch(normalizedQuery, nextPage);
+        setData(response);
+        setSubmittedQuery(normalizedQuery);
+        setPage(response.page);
+      } catch (searchError) {
+        setError(
+          searchError instanceof Error ? searchError.message : "Search failed",
+        );
+      } finally {
+        setLoading(false);
+      }
+    });
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -51,6 +61,9 @@ export function LiveSearch() {
       data.page < 10_000 &&
       data.page * 30 < data.total_results,
   );
+  const statusMessage = loading
+    ? "Fetching live TMview results through residential proxy egress…"
+    : error || (data ? searchResultMessage(data) : "");
 
   return (
     <section
@@ -79,6 +92,7 @@ export function LiveSearch() {
             placeholder="Try Nike, Adidas, or a company name"
             autoComplete="off"
             required
+            disabled={loading}
           />
         </label>
         <label className="page-field">
@@ -95,6 +109,7 @@ export function LiveSearch() {
             min={1}
             max={10_000}
             required
+            disabled={loading}
           />
         </label>
         <button type="submit" disabled={loading}>
@@ -103,14 +118,19 @@ export function LiveSearch() {
       </form>
 
       <p className="search-status" role="status" aria-live="polite">
-        {loading
-          ? "Fetching live TMview results through residential proxy egress…"
-          : error}
+        {statusMessage}
       </p>
 
       {data && (
         <div className="search-results">
-          <div className="result-summary">
+          <div
+            ref={summaryRef}
+            className="result-summary"
+            tabIndex={-1}
+          >
+            <div className="result-query">
+              Results for <strong>“{data.query}”</strong>
+            </div>
             <div>
               <strong>{data.total_results.toLocaleString()}</strong>
               <span> total matches</span>

@@ -36,7 +36,7 @@
 - One deployed `/health` returned HTTP `200` with residential egress `165.16.47.7`.
 - One deployed `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 normalized rows, residential egress `183.89.245.152`, and timestamp `2026-12-02T10:37:10.615Z`.
 - The dashboard now provides an explicit-submit search form, accessible request states, responsive result cards, and bounded pagination without automatic provider calls.
-- The browser boundary is covered for URL encoding, API errors, malformed success payloads, network failures, initial markup, and zero automatic requests; the suite now contains 66 tests.
+- The browser boundary is covered for URL encoding, response metadata, API errors, malformed success payloads, network failures, concurrency exclusion, announcements, initial markup, and zero automatic requests; the suite now contains 72 tests.
 
 ## Current
 
