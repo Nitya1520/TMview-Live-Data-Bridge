@@ -18,24 +18,28 @@
 - PR #1 opened; initial independent review completed against `fb60b7f`.
 - Review fixes pin TMview and IP evidence to the same rotating proxy, validate IP output, and keep Render on its default TCP probe.
 - Independent re-review of `19da95f` found no remaining Critical or Important code findings.
+- PR #1 merged into `main` as `44cdb8b`.
+- A local ignored `.env.local` now contains the 10 no-card Webshare HTTP proxies; credentials remain outside Git.
+- Two `/health` calls succeeded through distinct proxy exits, confirming round-robin egress.
+- One application search and five bounded diagnostic TMview attempts were made. Working Webshare exits received TMview's HTML `Request Rejected` page even when replaying the captured browser request shape; one free exit timed out.
 
 ## Current
 
-- PR #1 is code-complete but blocked on credentialed live evidence and deployment.
+- Proxy rotation is verified. Live TMview search and deployment are blocked by TMview rejecting the zero-cost shared proxy path.
 
 ## Next
 
-- Perform minimal live proxy/TMview verification after credentials are supplied.
-- Deploy one Render Free revision, record sanitized evidence, and complete the live URL documentation.
-- Re-run the delivery gate and ask for explicit merge approval.
+- Choose a compliant proxy path that remains genuinely zero-cost, or explicitly approve a non-zero-cost residential alternative.
+- Repeat one local search only after the proxy path changes.
+- Deploy one Render Free revision only after local `/search` succeeds, then record sanitized evidence and complete the live URL documentation.
 
 ## Blockers
 
-- Live verification needs free Webshare proxy credentials.
+- TMview returns an HTML access-control rejection through the working Webshare free shared exits; direct fallback and browser automation are intentionally forbidden.
 - Deployment needs a Render account with no payment method attached.
 
 ## Known Limitations
 
 - Render Free cold starts may take about one minute after 15 minutes idle.
-- Free shared datacenter proxy IPs may be blocked by TMview; this must be tested honestly.
+- The tested free shared datacenter exits are blocked by TMview despite successful IP-echo traffic.
 - `/search` performs one TMview request plus one proxy IP-echo request so the response can include observed egress evidence.

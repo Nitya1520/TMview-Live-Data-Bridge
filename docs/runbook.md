@@ -35,6 +35,13 @@ After automated verification passes, the allowed final smoke sequence is:
 3. After deployment, call `/health` once and `/search?q=nike&page=1` once.
 4. Sanitize saved examples: keep no credential, proxy endpoint, raw upstream body, or incidental personal data beyond the required public trademark fields.
 
+### 2026-12-02 local evidence
+
+- Two `/health` calls succeeded and returned distinct egress IPs.
+- One `/search?q=nike&page=1` call returned the controlled `502` upstream error.
+- Five bounded diagnostic TMview attempts followed: working free shared exits received TMview's HTML `Request Rejected` response even with the captured request shape, and one exit timed out.
+- Deployment remains stopped under the rule below; no direct fallback, browser automation, paid resource, or access-control workaround was used.
+
 Expected cold-start behavior: after 15 minutes without inbound traffic, the first request can take about one minute while Render wakes the free service. Do not work around this with artificial traffic.
 
 ## Rollback and Removal

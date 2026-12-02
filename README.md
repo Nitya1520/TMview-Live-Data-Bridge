@@ -4,7 +4,7 @@ A zero-cost, proxy-routed API bridge for live public trademark results from TMvi
 
 ## Status
 
-The application, tests, CI gate, and zero-cost Render Blueprint are implemented on `feat/live-tmview-api`. Live proxy verification and the public deployment remain pending credentials.
+The application, tests, CI gate, and zero-cost Render Blueprint are merged on `main`. Local Webshare verification confirmed rotation through two distinct free proxy exits, but TMview rejected the shared exits with its access-control page. Public deployment is paused rather than publishing a knowingly non-functional search endpoint.
 
 ## Endpoints
 

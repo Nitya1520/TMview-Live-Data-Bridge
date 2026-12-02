@@ -49,3 +49,12 @@
 - **Reason:** Render documents that a no-payment-method workspace is suspended or has builds disabled when included limits are exhausted instead of being billed. Webshare documents 10 free shared proxies and 1 GB/month without a card. GitHub documents standard hosted Actions as free for public repositories.
 - **Limits:** Render provides 750 free instance hours per workspace, sleeps after 15 idle minutes, and can take about one minute to wake. Free Webshare IPs are shared and may be blocked. CI ceases to be guaranteed zero-cost if the repository becomes private.
 - **Sources:** [Render Free](https://render.com/docs/free), [Render Blueprint reference](https://render.com/docs/blueprint-spec), [Webshare free plan](https://help.webshare.io/en/articles/8375287-do-you-offer-proxies-for-free), [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage).
+
+## ADR-007: Do not deploy a known-broken proxy path
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Decision:** Pause deployment until `/search` succeeds through a compliant proxy. Do not use direct egress, browser automation, or an access-control workaround.
+- **Evidence:** Two local health calls succeeded through distinct Webshare exits. TMview returned its HTML `Request Rejected` page through working free shared exits, including a replay matching the captured browser request shape; one free exit timed out. Six TMview attempts were made in total: one application smoke test and five bounded diagnostics.
+- **Reason:** The assignment requires live proxy-routed data. Deploying a service already known to return `502` would be misleading, while bypassing TMview controls would violate the approved design.
+- **Trade-off:** The public URL remains pending until a zero-cost proxy accepted by TMview is available or the owner explicitly changes the cost constraint.
