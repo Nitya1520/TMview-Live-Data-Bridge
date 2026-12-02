@@ -52,4 +52,4 @@ The implementation sends only `ST13`, `tmName`, `tmOffice`, `applicationNumber`,
 - Invalid upstream JSON or response shapes return generic upstream errors without bodies or proxy credentials.
 - `count` is calculated from the returned rows, not trusted from upstream metadata.
 
-Live totals, exit IPs, and timestamps remain pending the credentialed smoke test; none are fabricated from the supplied HAR.
+Two credentialed health calls observed distinct proxy exit IPs. Successful TMview totals, search timestamps, and deployment evidence remain pending; none are fabricated from the supplied HAR.
