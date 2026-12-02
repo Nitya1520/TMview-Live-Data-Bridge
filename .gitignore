@@ -12,6 +12,7 @@ coverage/
 # Tool and OS state
 .DS_Store
 .superpowers/
+submission/
 tmp/
 
 # Private assignment research inputs
