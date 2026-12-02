@@ -4,6 +4,11 @@ import {
   UpstreamTimeoutError,
   type ProxySelection,
 } from "@/src/proxy-client";
+import {
+  liveRequestGate,
+  RequestLimitError,
+  type RequestGate,
+} from "@/src/request-gate";
 import { getEgressIp, getRuntime, type Runtime } from "@/src/runtime";
 import {
   parseSearchParams,
@@ -63,11 +68,11 @@ export function createLiveSearch(
 
 const liveSearch: SearchService = (input) => createLiveSearch(getRuntime())(input);
 
-export function createSearchHandler(search: SearchService) {
+export function createSearchHandler(search: SearchService, gate: RequestGate) {
   return async function handler(request: Request): Promise<Response> {
     try {
       const input = parseSearchParams(request.url);
-      return jsonResponse(await search(input));
+      return jsonResponse(await gate.run(() => search(input)));
     } catch (error) {
       if (error instanceof SearchInputError) {
         return errorResponse(400, error.code, error.message);
@@ -79,6 +84,11 @@ export function createSearchHandler(search: SearchService) {
           "The live upstream request timed out",
         );
       }
+      if (error instanceof RequestLimitError) {
+        return errorResponse(429, "rate_limited", "Too many live requests", {
+          "Retry-After": String(error.retryAfterSeconds),
+        });
+      }
       return errorResponse(
         502,
         "upstream_error",
@@ -88,4 +98,4 @@ export function createSearchHandler(search: SearchService) {
   };
 }
 
-export const GET = createSearchHandler(liveSearch);
+export const GET = createSearchHandler(liveSearch, liveRequestGate);

@@ -17,4 +17,5 @@ tmp/
 # Private assignment research inputs
 *.har
 *.pdf
+!output/pdf/*.pdf
 claude.zip

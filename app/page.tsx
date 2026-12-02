@@ -47,7 +47,8 @@ export default function Home() {
         <p>
           Missing or unhealthy proxy configuration stops outbound work. Requests
           have a bounded timeout, no automatic retries, and no direct-network
-          fallback. Proxy credentials never appear in API responses.
+          fallback. A shared gate accepts at most 10 live calls per minute and
+          one at a time. Proxy credentials never appear in API responses.
         </p>
       </section>
 

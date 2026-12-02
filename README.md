@@ -4,14 +4,14 @@ A zero-cost, proxy-routed API bridge for live public trademark results from TMvi
 
 ## Status
 
-The application, tests, CI gate, and zero-cost Render Blueprint are merged on `main`. Local Webshare verification confirmed rotation through two distinct free proxy exits, but TMview rejected the shared exits with its access-control page. Public deployment is paused rather than publishing a knowingly non-functional search endpoint.
+The application, tests, CI gate, and zero-cost Render Blueprint are merged on `main`. Local Webshare verification confirmed rotation through two distinct free proxy exits, but TMview rejected the shared exits with its access-control page. A disposable Cloudflare Worker viability test reached TMview from a separate zero-cost network and received the same rejection. Public deployment is paused rather than publishing a knowingly non-functional search endpoint.
 
 ## Endpoints
 
 - `GET /search?q=<term>&page=<n>` — validates `q` (1–200 characters) and optional `page` (1–10,000), then returns live TMview results, proxy egress evidence, and a UTC fetch timestamp.
 - `GET /health` — confirms the configured proxy path and returns its observed public IP.
 
-Both routes send `Cache-Control: no-store`. Missing or invalid proxy configuration fails closed; the service never falls back to direct egress.
+Both routes send `Cache-Control: no-store`. A process-wide gate accepts at most 10 combined live calls per minute and one in-flight call; excess traffic receives `429` with `Retry-After`. Missing or invalid proxy configuration fails closed, and the service never falls back to direct egress.
 
 ## Local setup
 
@@ -38,13 +38,13 @@ Without `PROXY_URLS`, `/health` returns `503` and `/search` returns `502` withou
 npm run verify
 ```
 
-The gate runs ESLint, TypeScript, 49 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, Webshare, or the IP-echo service.
+The gate runs ESLint, TypeScript, 55 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
 
 ## Zero-cost deployment
 
 `render.yaml` defines one Render Free Node service. Create it as a Blueprint, keep the workspace without a payment method, and enter `PROXY_URLS` as a secret when prompted. Render suspends a no-payment-method workspace at exhausted free limits instead of billing it; free services sleep after 15 minutes idle and can take about one minute to wake.
 
-Use only Webshare's no-card free allocation (10 shared proxies, 1 GB/month). See [the runbook](docs/runbook.md) for exact deployment, smoke-test, rollback, and removal steps.
+Use only a no-card proxy allocation that cannot create overage charges and has passed one bounded local TMview search. The tested Webshare free shared exits are rejected by TMview and must not be deployed. See [the runbook](docs/runbook.md) for exact deployment, smoke-test, rollback, and removal steps.
 
 ## Architecture
 

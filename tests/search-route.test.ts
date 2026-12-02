@@ -9,7 +9,17 @@ import {
   UpstreamTimeoutError,
   type ProxySelection,
 } from "@/src/proxy-client";
+import { createRequestGate } from "@/src/request-gate";
 import type { SearchResponse } from "@/src/tmview";
+
+function requestGate(maxRequests = 100) {
+  return createRequestGate({
+    maxRequests,
+    windowMs: 60_000,
+    maxConcurrent: 1,
+    now: () => 1_000,
+  });
+}
 
 const searchResponse: SearchResponse = {
   query: "nike",
@@ -77,7 +87,7 @@ describe("GET /search", () => {
 
   it("returns the exact live response with caching disabled", async () => {
     const search = vi.fn().mockResolvedValue(searchResponse);
-    const response = await createSearchHandler(search)(
+    const response = await createSearchHandler(search, requestGate())(
       new Request("https://bridge.example/search?q=%20nike%20"),
     );
 
@@ -94,7 +104,9 @@ describe("GET /search", () => {
     ["https://bridge.example/search?q=nike&page=1.5", "invalid_page"],
   ])("returns a deterministic 400 for %s", async (url, code) => {
     const search = vi.fn();
-    const response = await createSearchHandler(search)(new Request(url));
+    const response = await createSearchHandler(search, requestGate())(
+      new Request(url),
+    );
 
     expect(response.status).toBe(400);
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -108,7 +120,7 @@ describe("GET /search", () => {
     const search = vi
       .fn()
       .mockRejectedValue(new UpstreamTimeoutError("proxy-user:secret"));
-    const response = await createSearchHandler(search)(
+    const response = await createSearchHandler(search, requestGate())(
       new Request("https://bridge.example/search?q=nike"),
     );
 
@@ -127,7 +139,7 @@ describe("GET /search", () => {
     const search = vi
       .fn()
       .mockRejectedValue(new UpstreamRequestError("upstream secret body"));
-    const response = await createSearchHandler(search)(
+    const response = await createSearchHandler(search, requestGate())(
       new Request("https://bridge.example/search?q=nike&page=2"),
     );
     const body = JSON.stringify(await response.json());
@@ -142,5 +154,55 @@ describe("GET /search", () => {
       }),
     );
     expect(body).not.toContain("secret");
+  });
+
+  it("rejects excess accepted calls with retry guidance", async () => {
+    const search = vi.fn().mockResolvedValue(searchResponse);
+    const handler = createSearchHandler(search, requestGate(2));
+
+    expect(
+      (
+        await handler(new Request("https://bridge.example/search?q=one"))
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await handler(new Request("https://bridge.example/search?q=two"))
+      ).status,
+    ).toBe(200);
+    const limited = await handler(
+      new Request("https://bridge.example/search?q=three"),
+    );
+
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("60");
+    await expect(limited.json()).resolves.toEqual({
+      error: {
+        code: "rate_limited",
+        message: "Too many live requests",
+      },
+    });
+    expect(search).toHaveBeenCalledTimes(2);
+  });
+
+  it("caps a burst of 100 concurrent API calls at one upstream call", async () => {
+    let release!: (value: SearchResponse) => void;
+    const search = vi.fn(
+      () => new Promise<SearchResponse>((resolve) => (release = resolve)),
+    );
+    const handler = createSearchHandler(search, requestGate());
+    const first = handler(new Request("https://bridge.example/search?q=first"));
+    const burst = await Promise.all(
+      Array.from({ length: 99 }, (_, index) =>
+        handler(
+          new Request(`https://bridge.example/search?q=burst-${index + 1}`),
+        ),
+      ),
+    );
+
+    expect(burst.every((response) => response.status === 429)).toBe(true);
+    expect(search).toHaveBeenCalledOnce();
+    release(searchResponse);
+    expect((await first).status).toBe(200);
   });
 });
