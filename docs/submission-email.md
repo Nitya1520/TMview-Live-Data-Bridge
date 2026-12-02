@@ -1,10 +1,10 @@
 # Submission Email
 
-> Status: API, UI, and hard-zero billing evidence are complete; replace `<College>` before sending.
+> Status: Ready to send — API, UI, hard-zero billing evidence, and subject line are complete.
 
 **To:** `aditya@clawlaw.in`, `claw.lawyers@gmail.com`
 
-**Subject:** `Take-Home Submission – Nitya Patel, <College>`
+**Subject:** `Take-Home Submission – Nitya Patel, Charotar University of Science and Technology`
 
 Hi Team Claw,
 
