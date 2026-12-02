@@ -17,16 +17,17 @@
 - Local `npm run verify` passes, including the production build.
 - PR #1 opened; initial independent review completed against `fb60b7f`.
 - Review fixes pin TMview and IP evidence to the same rotating proxy, validate IP output, and keep Render on its default TCP probe.
+- Independent re-review of `19da95f` found no remaining Critical or Important code findings.
 
 ## Current
 
-- Verify and push PR #1 review fixes, then re-review the new head.
+- PR #1 is code-complete but blocked on credentialed live evidence and deployment.
 
 ## Next
 
 - Perform minimal live proxy/TMview verification after credentials are supplied.
-- Push the feature branch and open a pull request after owner approval.
-- Run the repository `.codex` PR review and resolve required findings before asking to merge.
+- Deploy one Render Free revision, record sanitized evidence, and complete the live URL documentation.
+- Re-run the delivery gate and ask for explicit merge approval.
 
 ## Blockers
 
