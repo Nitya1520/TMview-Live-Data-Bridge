@@ -32,3 +32,20 @@
 - **Date:** 2026-12-02
 - **Decision:** Establish the repository foundation on initial `main`; every later change starts from updated `main`, uses a feature branch, PR, `.codex` review, verification, and explicit merge approval.
 - **Reason:** Keeps `main` releasable and creates an auditable review trail.
+
+## ADR-005: Pin a mutually compatible Node toolchain
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Decision:** Pin Node 26.13.1, Next.js 16.4.6, TypeScript 6.0.3, ESLint 9.39.5, and Vitest 5.1.2 in the repository and deployment configuration.
+- **Reason:** TypeScript 7 is not yet supported by the TypeScript ESLint stack bundled with the selected Next.js release, and Next's lint plugins do not yet support ESLint 10.
+- **Trade-off:** TypeScript and ESLint are not on their newest majors; the verified compatible versions are safer than suppressed peer errors.
+
+## ADR-006: Recheck hard-zero services before deployment
+
+- **Status:** Accepted
+- **Date checked:** 2026-12-02
+- **Decision:** Use one Render Free service in a workspace with no payment method, Webshare's no-card free proxy allocation, and standard GitHub-hosted runners while the repository is public.
+- **Reason:** Render documents that a no-payment-method workspace is suspended or has builds disabled when included limits are exhausted instead of being billed. Webshare documents 10 free shared proxies and 1 GB/month without a card. GitHub documents standard hosted Actions as free for public repositories.
+- **Limits:** Render provides 750 free instance hours per workspace, sleeps after 15 idle minutes, and can take about one minute to wake. Free Webshare IPs are shared and may be blocked. CI ceases to be guaranteed zero-cost if the repository becomes private.
+- **Sources:** [Render Free](https://render.com/docs/free), [Render Blueprint reference](https://render.com/docs/blueprint-spec), [Webshare free plan](https://help.webshare.io/en/articles/8375287-do-you-offer-proxies-for-free), [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage).

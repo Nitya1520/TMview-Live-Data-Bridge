@@ -12,21 +12,34 @@ GitHub Actions is zero cost on standard hosted runners while this repository is 
 
 - `PROXY_URLS`: secret comma-separated HTTP proxy endpoints.
 - `OUTBOUND_TIMEOUT_MS`: optional; planned default `12000`.
-- `POLITE_DELAY_MS`: optional; planned default `250`.
-- `IP_ECHO_URL`: optional verified HTTPS JSON endpoint.
+- `POLITE_DELAY_MS`: optional; default `250`.
+- `IP_ECHO_URL`: optional; default `https://api.ipify.org?format=json`.
 
 ## Deployment
 
-Pending implementation. The final procedure will connect the GitHub repository to one Render Free web service, use `npm ci && npm run build`, start with `npm start`, and enter `PROXY_URLS` as a secret environment value in the dashboard.
+1. Keep the Render workspace without a payment method.
+2. In Render, choose **New → Blueprint** and connect this public GitHub repository.
+3. Confirm the Blueprint selects `plan: free`, one service, branch `main`, build `npm ci && npm run build`, and start `npm start`. Do not configure `/health` as Render's periodic HTTP probe: the assignment endpoint intentionally calls an external proxy and would consume free bandwidth every few seconds. The Blueprint relies on Render's default TCP probe.
+4. When prompted for `PROXY_URLS`, paste the comma-separated Webshare HTTP proxy URLs as a secret. Do not paste them into Git, a PR, logs, screenshots, or documentation.
+5. Confirm `NODE_VERSION=26.13.1`; leave the non-secret timeout, delay, and IP-echo defaults from `render.yaml`.
+6. Deploy and record the Render revision and public `.onrender.com` URL in the submission evidence.
+
+Do not add a database, persistent disk, paid plan, custom monitor, preview service, or keep-alive request. Check **Billing → Monthly Included Usage** before and after deployment. Without a payment method, exhausted bandwidth suspends free services and exhausted pipeline minutes disable new builds rather than billing; the current deployed artifact remains available unless the service itself is suspended.
 
 ## Smoke Test
 
-Pending implementation and credentials. The allowed final smoke sequence is:
+After automated verification passes, the allowed final smoke sequence is:
 
-1. One `/health` request.
-2. One `/search?q=nike&page=1` request.
-3. Validate exact JSON, live timestamp, and proxy exit evidence.
+1. Locally call `/health` twice to exercise two proxy selections; record only whether the observed IPs differ.
+2. Locally call `/search?q=nike&page=1` once; verify `count <= 30`, all nine result fields, the live timestamp, and egress IP.
+3. After deployment, call `/health` once and `/search?q=nike&page=1` once.
+4. Sanitize saved examples: keep no credential, proxy endpoint, raw upstream body, or incidental personal data beyond the required public trademark fields.
+
+Expected cold-start behavior: after 15 minutes without inbound traffic, the first request can take about one minute while Render wakes the free service. Do not work around this with artificial traffic.
 
 ## Rollback and Removal
 
-Pending first deployment. Retain at least two known-good Render deploys, record the submitted revision, and remove the service after the required five-day availability window.
+- Render Free permits rollback to the two most recent previous deploys. Select the last known-good revision in the dashboard, then repeat exactly one `/health` and one `/search` smoke request.
+- If proxy credentials are exposed, rotate them in Webshare first, replace the Render secret, redeploy, and inspect Git history before declaring containment.
+- Record submission time and the required removal time five days later. At removal, delete the Render service and revoke or rotate the assignment proxy credentials.
+- If live verification shows TMview blocks every free shared IP, stop and document the limitation; do not bypass access controls or silently use direct Render egress.
