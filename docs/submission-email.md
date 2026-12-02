@@ -4,7 +4,7 @@
 
 **To:** `aditya@clawlaw.in`, `claw.lawyers@gmail.com`
 
-**Subject:** `Take-Home Submission - Nitya Patel, <College>`
+**Subject:** `Take-Home Submission – Nitya Patel, <College>`
 
 Hi Team Claw,
 

@@ -20,7 +20,7 @@ Do not send the submission until every unchecked item has observed evidence. Nev
 - [ ] Call the deployed `/health` once and `/search?q=nike&page=1` once.
 - [ ] Paste sanitized observed JSON into the email template; never include proxy URLs or credentials.
 - [ ] Replace the PDF limitation paragraph only if the live smoke test succeeds, then regenerate and visually inspect the PDF.
-- [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission - Nitya Patel, <College>`.
+- [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission – Nitya Patel, <College>`.
 - [ ] Record the send time and remove the service five days later.
 
 ## Final Verification
