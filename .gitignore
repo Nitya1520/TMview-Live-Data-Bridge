@@ -1,0 +1,19 @@
+# Dependencies and builds
+node_modules/
+.next/
+out/
+coverage/
+
+# Local configuration and secrets
+.env*
+!.env.example
+
+# Tool and OS state
+.DS_Store
+.superpowers/
+tmp/
+
+# Private assignment research inputs
+*.har
+*.pdf
+claude.zip

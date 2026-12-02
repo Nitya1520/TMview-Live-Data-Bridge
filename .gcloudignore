@@ -1,0 +1,13 @@
+.git/
+.github/
+.codex/
+.agents/
+.superpowers/
+node_modules/
+.next/
+coverage/
+tmp/
+.env*
+*.har
+*.pdf
+claude.zip
