@@ -38,7 +38,7 @@ Without `PROXY_URLS`, `/health` returns `503` and `/search` returns `502` withou
 npm run verify
 ```
 
-The gate runs ESLint, TypeScript, 47 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, Webshare, or the IP-echo service.
+The gate runs ESLint, TypeScript, 49 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, Webshare, or the IP-echo service.
 
 ## Zero-cost deployment
 

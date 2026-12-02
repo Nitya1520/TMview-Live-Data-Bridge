@@ -13,6 +13,8 @@ export interface ProxyPool {
   next(): ProxySelection;
 }
 
+export type ProxySource = ProxyPool | ProxySelection;
+
 interface ProxyResponse {
   readonly statusCode: number;
   readonly body: { text(): Promise<string> };
@@ -59,11 +61,11 @@ export function createProxyPool(urls: readonly URL[]): ProxyPool {
 export async function proxiedJson<T>(
   input: string,
   init: Omit<UndiciRequestOptions, "dispatcher" | "signal">,
-  proxyPool: ProxyPool,
+  proxy: ProxySource,
   timeoutMs: number,
   request: ProxyRequest = undiciRequest as ProxyRequest,
 ): Promise<T> {
-  const { dispatcher } = proxyPool.next();
+  const { dispatcher } = "next" in proxy ? proxy.next() : proxy;
 
   try {
     const response = await request(input, {

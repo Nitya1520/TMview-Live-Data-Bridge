@@ -42,9 +42,9 @@ The application is one stateless Next.js service. It has no database, queue, cac
 
 ## Request Flow
 
-`/search` validates query parameters before loading runtime configuration. A successful request waits the configured polite delay, sends one reduced TMview POST through the next proxy dispatcher, validates and normalizes the response, then obtains egress evidence through the same proxy pool. No response is cached or persisted.
+`/search` validates query parameters before loading runtime configuration. A successful request selects one proxy, waits the configured polite delay, sends one reduced TMview POST through that dispatcher, validates and normalizes the response, then obtains egress evidence through the same dispatcher. The pool advances once per search so the reported IP belongs to the proxy that carried the TMview call. No response is cached or persisted.
 
-`/health` makes only the proxied IP-echo request. Both routes use the same process-local round-robin pool; a one-entry pool supports a provider-managed rotating gateway.
+`/health` makes only the proxied IP-echo request and rejects values that are not valid IPv4 or IPv6 addresses. Both routes use the same process-local round-robin pool; a one-entry pool supports a provider-managed rotating gateway.
 
 The static `/` page contains usage instructions and makes no automatic API calls.
 

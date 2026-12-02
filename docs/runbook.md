@@ -19,7 +19,7 @@ GitHub Actions is zero cost on standard hosted runners while this repository is 
 
 1. Keep the Render workspace without a payment method.
 2. In Render, choose **New → Blueprint** and connect this public GitHub repository.
-3. Confirm the Blueprint selects `plan: free`, one service, branch `main`, build `npm ci && npm run build`, and start `npm start`.
+3. Confirm the Blueprint selects `plan: free`, one service, branch `main`, build `npm ci && npm run build`, and start `npm start`. Do not configure `/health` as Render's periodic HTTP probe: the assignment endpoint intentionally calls an external proxy and would consume free bandwidth every few seconds. The Blueprint relies on Render's default TCP probe.
 4. When prompted for `PROXY_URLS`, paste the comma-separated Webshare HTTP proxy URLs as a secret. Do not paste them into Git, a PR, logs, screenshots, or documentation.
 5. Confirm `NODE_VERSION=26.13.1`; leave the non-secret timeout, delay, and IP-echo defaults from `render.yaml`.
 6. Deploy and record the Render revision and public `.onrender.com` URL in the submission evidence.

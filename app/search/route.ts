@@ -2,14 +2,16 @@ import { errorResponse, jsonResponse } from "@/src/http";
 import {
   proxiedJson,
   UpstreamTimeoutError,
+  type ProxySelection,
 } from "@/src/proxy-client";
-import { getEgressIp, getRuntime } from "@/src/runtime";
+import { getEgressIp, getRuntime, type Runtime } from "@/src/runtime";
 import {
   parseSearchParams,
   SearchInputError,
   searchTmview,
   type SearchInput,
   type SearchResponse,
+  type TmviewRequestInit,
 } from "@/src/tmview";
 
 export const dynamic = "force-dynamic";
@@ -17,23 +19,49 @@ export const revalidate = 0;
 
 type SearchService = (input: SearchInput) => Promise<SearchResponse>;
 
-const liveSearch: SearchService = async (input) => {
-  const runtime = getRuntime();
-  return searchTmview(input, {
-    fetchJson: (url, init) =>
-      proxiedJson(
-        url,
-        init,
-        runtime.proxyPool,
-        runtime.config.outboundTimeoutMs,
-      ),
-    getEgressIp: () => getEgressIp(runtime),
-    sleep: (milliseconds) =>
-      new Promise((resolve) => setTimeout(resolve, milliseconds)),
-    now: () => new Date(),
-    politeDelayMs: runtime.config.politeDelayMs,
-  });
+interface LiveSearchDependencies {
+  requestJson(
+    input: string,
+    init: TmviewRequestInit,
+    proxy: ProxySelection,
+    timeoutMs: number,
+  ): Promise<unknown>;
+  getEgressIp(runtime: Runtime, proxy: ProxySelection): Promise<string>;
+  sleep(milliseconds: number): Promise<void>;
+  now(): Date;
+}
+
+const defaultLiveSearchDependencies: LiveSearchDependencies = {
+  requestJson: proxiedJson,
+  getEgressIp,
+  sleep: (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  now: () => new Date(),
 };
+
+export function createLiveSearch(
+  runtime: Runtime,
+  dependencies: LiveSearchDependencies = defaultLiveSearchDependencies,
+): SearchService {
+  return (input) => {
+    const proxy = runtime.proxyPool.next();
+    return searchTmview(input, {
+      fetchJson: (url, init) =>
+        dependencies.requestJson(
+          url,
+          init,
+          proxy,
+          runtime.config.outboundTimeoutMs,
+        ),
+      getEgressIp: () => dependencies.getEgressIp(runtime, proxy),
+      sleep: dependencies.sleep,
+      now: dependencies.now,
+      politeDelayMs: runtime.config.politeDelayMs,
+    });
+  };
+}
+
+const liveSearch: SearchService = (input) => createLiveSearch(getRuntime())(input);
 
 export function createSearchHandler(search: SearchService) {
   return async function handler(request: Request): Promise<Response> {

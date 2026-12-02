@@ -4,11 +4,11 @@
 
 ## Endpoint Discovery
 
-TMview loads results through a JSON POST request rather than the page HTML. The exact sanitized request and discovery method are documented in `docs/assignment-analysis.md`.
+TMview loads results through JSON, not the page HTML. DevTools/HAR showed `POST https://www.tmdn.org/tmview/api/search/results?translate=true` with `Accept: application/json`, JSON content type, TMview `Origin`/`Referer`, and an ordinary user agent. The body is `{"page":"1","pageSize":"30","criteria":"C","basicSearch":"nike","fields":["ST13","tmName","tmOffice","applicationNumber","applicationDate","tradeMarkStatus","niceClass","applicantName"]}`. It requires no cookie, login, or authorization token; separate facet/detail calls are unnecessary.
 
 ## What Broke First and the Fix
 
-The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 47 tests, lint, typecheck, and production build.
+The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 49 tests, lint, typecheck, and production build.
 
 ## Proxy and Rotation
 

@@ -1,11 +1,14 @@
+import { isIP } from "node:net";
+
 import { loadConfig, type AppConfig } from "@/src/config";
 import {
   createProxyPool,
   proxiedJson,
   type ProxyPool,
+  type ProxySource,
 } from "@/src/proxy-client";
 
-interface Runtime {
+export interface Runtime {
   readonly config: AppConfig;
   readonly proxyPool: ProxyPool;
 }
@@ -20,20 +23,28 @@ export function getRuntime(): Runtime {
   return runtime;
 }
 
-export async function getEgressIp(current: Runtime): Promise<string> {
+export function requireIp(value: unknown): string {
+  if (typeof value !== "string") {
+    throw new Error("IP echo returned an invalid response");
+  }
+  const ip = value.trim();
+  if (isIP(ip) === 0) throw new Error("IP echo returned an invalid response");
+  return ip;
+}
+
+export async function getEgressIp(
+  current: Runtime,
+  proxy: ProxySource = current.proxyPool,
+): Promise<string> {
   const response = await proxiedJson<unknown>(
     current.config.ipEchoUrl,
     { method: "GET" },
-    current.proxyPool,
+    proxy,
     current.config.outboundTimeoutMs,
   );
   if (!response || typeof response !== "object") {
     throw new Error("IP echo returned an invalid response");
   }
 
-  const ip = (response as Record<string, unknown>).ip;
-  if (typeof ip !== "string" || ip.trim() === "") {
-    throw new Error("IP echo returned an invalid response");
-  }
-  return ip;
+  return requireIp((response as Record<string, unknown>).ip);
 }

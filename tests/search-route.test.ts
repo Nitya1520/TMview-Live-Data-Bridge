@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createSearchHandler } from "@/app/search/route";
+import {
+  createLiveSearch,
+  createSearchHandler,
+} from "@/app/search/route";
 import {
   UpstreamRequestError,
   UpstreamTimeoutError,
+  type ProxySelection,
 } from "@/src/proxy-client";
 import type { SearchResponse } from "@/src/tmview";
 
@@ -31,6 +35,46 @@ const searchResponse: SearchResponse = {
 };
 
 describe("GET /search", () => {
+  it("pins TMview and egress evidence to one rotating proxy per search", async () => {
+    const selections = [
+      { dispatcher: {} as ProxySelection["dispatcher"], slot: 0 },
+      { dispatcher: {} as ProxySelection["dispatcher"], slot: 1 },
+    ];
+    const next = vi
+      .fn()
+      .mockReturnValueOnce(selections[0])
+      .mockReturnValueOnce(selections[1]);
+    const requestJson = vi.fn().mockResolvedValue({
+      totalResults: 0,
+      tradeMarks: [],
+    });
+    const getEgressIp = vi.fn().mockResolvedValue("203.0.113.8");
+    const search = createLiveSearch(
+      {
+        config: {
+          proxyUrls: [],
+          outboundTimeoutMs: 1_000,
+          politeDelayMs: 0,
+          ipEchoUrl: "https://echo.example",
+        },
+        proxyPool: { next },
+      },
+      {
+        requestJson,
+        getEgressIp,
+        sleep: vi.fn().mockResolvedValue(undefined),
+        now: () => new Date("2026-12-02T08:00:00.000Z"),
+      },
+    );
+
+    await search({ query: "nike", page: 1 });
+    await search({ query: "adidas", page: 1 });
+
+    expect(next).toHaveBeenCalledTimes(2);
+    expect(requestJson.mock.calls.map((call) => call[2].slot)).toEqual([0, 1]);
+    expect(getEgressIp.mock.calls.map((call) => call[1].slot)).toEqual([0, 1]);
+  });
+
   it("returns the exact live response with caching disabled", async () => {
     const search = vi.fn().mockResolvedValue(searchResponse);
     const response = await createSearchHandler(search)(

@@ -16,7 +16,9 @@ describe("GET /health", () => {
     expect(checkEgress).toHaveBeenCalledOnce();
   });
 
-  it.each(["", "   "])("rejects a malformed IP value %p", async (ip) => {
+  it.each(["", "   ", "not-an-ip"])(
+    "rejects a malformed IP value %p",
+    async (ip) => {
     const response = await createHealthHandler(
       vi.fn().mockResolvedValue(ip),
     )();
@@ -28,7 +30,8 @@ describe("GET /health", () => {
         message: "Proxy egress check failed",
       },
     });
-  });
+    },
+  );
 
   it("does not leak credentials or upstream details on failure", async () => {
     const response = await createHealthHandler(
