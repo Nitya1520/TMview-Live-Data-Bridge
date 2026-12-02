@@ -1,6 +1,6 @@
 # Submission Email
 
-> Status: API and UI deployment evidence are complete; confirm Render Billing has no payment method, replace `<College>`, and complete the final checklist before sending.
+> Status: API, UI, and hard-zero billing evidence are complete; replace `<College>` before sending.
 
 **To:** `aditya@clawlaw.in`, `claw.lawyers@gmail.com`
 
