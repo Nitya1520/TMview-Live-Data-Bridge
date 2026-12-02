@@ -39,19 +39,20 @@
 - The browser boundary is covered for URL encoding, response metadata, API errors, malformed success payloads, network failures, concurrency exclusion, announcements, initial markup, and zero automatic requests; the suite now contains 72 tests.
 - PR #5 merged into `main` at `d8f1b96` (UI commit `fcb665d` passed GitHub Actions), Render auto-deployed `srv-dc7v8015efls739rlvo0`, and a root-only check confirmed the live search form at `https://tmview-live-data-bridge.onrender.com` without calling live API routes.
 - PR #6 (`docs/final-deployment-evidence`, `73079f1`) merged into `main` at `24e5e72`, synchronizing confirmed UI-deployment wording, `.codex/reviews/pr-5.md`, and the regenerated one-page PDF (`output/pdf/nitya-patel-tmview-writeup.pdf`).
+- PR #7 (`docs/pr-6-review-sync`, `c8009cc`) merged into `main` at `08f5e99` with `.codex/reviews/pr-6.md`.
+- Owner confirmed `Render → My Workspace → Billing` has no payment method attached (2026-12-02).
 
 ## Current
 
-- The public interactive dashboard, required live `/health` and `/search` endpoints, and synchronized submission documentation/PDF are merged on `main` (`24e5e72`).
+- The public interactive dashboard, required live `/health` and `/search` endpoints, hard-zero billing confirmation, and synchronized submission documentation/PDF are complete.
 
 ## Next
 
-- Confirm `Render → My Workspace → Billing` has no payment method attached.
 - Fill `<College>` in `docs/submission-email.md`, send the submission with `output/pdf/nitya-patel-tmview-writeup.pdf` before the deadline, and remove the Render service five days later.
 
 ## Blockers
 
-- Owner confirmation that the Render workspace has no payment method attached is still required for the hard-zero billing checklist.
+- None.
 
 ## Known Limitations
 
