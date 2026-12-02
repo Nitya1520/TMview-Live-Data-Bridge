@@ -40,7 +40,7 @@ The implementation sends only `ST13`, `tmName`, `tmOffice`, `applicationNumber`,
 
 - One TMview request per bridge search call.
 - Small delay and bounded timeout.
-- No automatic retry loop.
+- No application-level retry loop; the selected provider may retry internally within its bounded request.
 - No cache, hardcoded response, browser automation, or authentication bypass.
 - Raw HAR and personal email/PDF inputs stay outside Git.
 

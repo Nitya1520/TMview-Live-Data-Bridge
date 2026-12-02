@@ -48,9 +48,11 @@ export function loadConfig(env: ConfigEnvironment = process.env): AppConfig {
     throw new Error("SCRAPER_API_KEY or PROXY_URLS must be configured");
   }
 
-  const proxyUrls = entries.map((entry) =>
-    httpUrl(entry, "PROXY_URLS contains an invalid proxy URL"),
-  );
+  const proxyUrls = scraperApiKey
+    ? []
+    : entries.map((entry) =>
+        httpUrl(entry, "PROXY_URLS contains an invalid proxy URL"),
+      );
   const ipEchoUrl = httpUrl(
     env.IP_ECHO_URL?.trim() || DEFAULT_IP_ECHO_URL,
     "IP_ECHO_URL must be a valid HTTP(S) URL",

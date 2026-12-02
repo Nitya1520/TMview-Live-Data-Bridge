@@ -8,11 +8,11 @@ TMview loads results through JSON, not the page HTML. DevTools/HAR showed `POST 
 
 ## What Broke First and the Fix
 
-The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 60 tests, lint, typecheck, and production build.
+The first full lint run failed because TypeScript 7 was newer than the TypeScript ESLint API supported by the selected Next.js toolchain. I pinned the latest compatible TypeScript 6 and ESLint 9 releases instead of suppressing the check. The production build then exposed Next.js 16's reserved `proxy.ts` filename; renaming the outbound module to `proxy-client.ts` fixed the convention collision. The final local gate passes 61 tests, lint, typecheck, and production build.
 
 ## Proxy and Rotation
 
-The application prefers ScraperAPI's verified HTTPS residential endpoint and retains request-scoped Undici `ProxyAgent` dispatchers as a legacy fallback. Every provider request sets `premium=true`, `max_cost=10`, and `keep_headers=true`. A bounded viability request returned 15,989 live TMview results; automated tests use mocks and spend no credits. A shared gate accepts 10 live calls per minute and one in-flight call; a 100-call fake-backed burst admitted one and returned `429` for 99 without external traffic. Missing, malformed, unavailable, or timed-out proxy configuration fails closed; there is no direct fallback or retry loop.
+The application prefers ScraperAPI's verified HTTPS residential endpoint and retains request-scoped Undici `ProxyAgent` dispatchers as a legacy fallback. Every provider request sets `premium=true`, `max_cost=10`, and `keep_headers=true`. A bounded viability request returned 15,989 live TMview results; automated tests use mocks and spend no credits. A shared gate accepts 10 live calls per minute and one in-flight call; a 100-call fake-backed burst admitted one and returned `429` for 99 without external traffic. Missing, malformed, unavailable, or timed-out proxy configuration fails closed; there is no direct fallback or application-level retry loop.
 
 ## Deployment and Secrets
 
@@ -22,4 +22,4 @@ The committed Blueprint defines one Render Free Node service with no database or
 
 - Render Free cold starts after inactivity.
 - The ScraperAPI trial is credit-limited and expires after seven days; `/health` costs up to 10 credits and `/search` up to 20.
-- No automatic retry or cache by design, to remain gentle and return genuinely live data.
+- No application-level retry or cache by design; ScraperAPI may retry internally within the bounded provider request.

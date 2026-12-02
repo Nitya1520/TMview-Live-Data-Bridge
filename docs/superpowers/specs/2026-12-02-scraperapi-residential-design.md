@@ -11,7 +11,7 @@ Replace the rejected free datacenter path with ScraperAPI's seven-day no-card tr
 - Keep the API key only in `SCRAPER_API_KEY`; never place it in errors, logs, responses, Git, or documentation.
 - Prefer `SCRAPER_API_KEY` when both it and legacy `PROXY_URLS` exist. Retain the existing proxy implementation as a tested fallback.
 - Both TMview and IP-echo requests must use the selected ScraperAPI path. Provider-managed rotation means separate requests may use different residential exits.
-- Do not disable TLS verification, add retries, cache TMview data, or increase the live-call gate.
+- Do not disable TLS verification, add application-level retries, cache TMview data, or increase the live-call gate. ScraperAPI may retry internally within one bounded provider request.
 - Use a 70-second outbound timeout for deployment because ScraperAPI documents requests lasting up to 60 seconds.
 
 ## Approaches

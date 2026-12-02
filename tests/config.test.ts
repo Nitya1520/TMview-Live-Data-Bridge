@@ -26,9 +26,17 @@ describe("loadConfig", () => {
     });
 
     expect(config.scraperApiKey).toBe("test-api-key");
-    expect(config.proxyUrls.map(String)).toEqual([
-      "http://legacy.example:8080/",
-    ]);
+    expect(config.proxyUrls).toEqual([]);
+  });
+
+  it("ignores an unused malformed legacy proxy when ScraperAPI is selected", () => {
+    const config = loadConfig({
+      SCRAPER_API_KEY: "test-api-key",
+      PROXY_URLS: "socks5://stale.example:1080",
+    });
+
+    expect(config.scraperApiKey).toBe("test-api-key");
+    expect(config.proxyUrls).toEqual([]);
   });
 
   it.each(["not-a-url", "socks5://user:secret@proxy.example:1080"])(

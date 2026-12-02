@@ -15,7 +15,7 @@
 - Never disable TLS verification or expose `SCRAPER_API_KEY`.
 - Send `premium=true`, `max_cost=10`, and `keep_headers=true` on every ScraperAPI call.
 - Preserve legacy `PROXY_URLS`, public API shapes, no-store behavior, the live-call gate, and one TMview call per search.
-- No dependency additions, caching, retries, browser automation, or direct fallback.
+- No dependency additions, caching, application-level retries, browser automation, or direct fallback.
 
 ## Review Focus
 

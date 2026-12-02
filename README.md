@@ -38,13 +38,13 @@ Without either credential mode, `/health` returns `503` and `/search` returns `5
 npm run verify
 ```
 
-The gate runs ESLint, TypeScript, 60 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
+The gate runs ESLint, TypeScript, 61 isolated tests, and the production build. Automated tests use injected fakes and never contact TMview, ScraperAPI, Webshare, or the IP-echo service. The bounded load test sends 100 simultaneous fake-backed `/search` calls and verifies exactly one is admitted.
 
 ## Zero-cost deployment
 
 `render.yaml` defines one Render Free Node service. Create it as a Blueprint, keep the workspace without a payment method, and enter `SCRAPER_API_KEY` as a secret when prompted. Render suspends a no-payment-method workspace at exhausted free limits instead of billing it; free services sleep after 15 minutes idle and can take about one minute to wake.
 
-ScraperAPI's no-card trial advertises 5,000 credits for seven days. Every provider request is capped with `max_cost=10`; `/health` uses one provider request and `/search` uses two. There are no automated live tests or retries. See [the runbook](docs/runbook.md) for the exact credit budget, deployment, smoke test, rollback, and removal steps.
+ScraperAPI's no-card trial advertises 5,000 credits for seven days. Every provider request is capped with `max_cost=10`; `/health` uses one provider request and `/search` uses two. The application adds no retries, although ScraperAPI may retry internally within the 70-second timeout. See [the runbook](docs/runbook.md) for the exact credit budget, deployment, smoke test, rollback, and removal steps.
 
 ## Architecture
 
