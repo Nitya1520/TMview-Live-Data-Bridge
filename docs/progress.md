@@ -38,15 +38,16 @@
 - The dashboard now provides an explicit-submit search form, accessible request states, responsive result cards, and bounded pagination without automatic provider calls.
 - The browser boundary is covered for URL encoding, response metadata, API errors, malformed success payloads, network failures, concurrency exclusion, announcements, initial markup, and zero automatic requests; the suite now contains 72 tests.
 - PR #5 merged into `main` at `d8f1b96` (UI commit `fcb665d` passed GitHub Actions), Render auto-deployed `srv-dc7v8015efls739rlvo0`, and a root-only check confirmed the live search form at `https://tmview-live-data-bridge.onrender.com` without calling live API routes.
+- PR #6 (`docs/final-deployment-evidence`, `73079f1`) merged into `main` at `24e5e72`, synchronizing confirmed UI-deployment wording, `.codex/reviews/pr-5.md`, and the regenerated one-page PDF (`output/pdf/nitya-patel-tmview-writeup.pdf`).
 
 ## Current
 
-- The public interactive dashboard and required live `/health` and `/search` endpoints are deployed and verified. Final documentation synchronization, `.codex/reviews/pr-5.md`, and PDF regeneration are in progress.
+- The public interactive dashboard, required live `/health` and `/search` endpoints, and synchronized submission documentation/PDF are merged on `main` (`24e5e72`).
 
 ## Next
 
 - Confirm `Render → My Workspace → Billing` has no payment method attached.
-- Merge the final documentation PR, fill `<College>` in the submission email, send before the deadline, and remove the service five days later.
+- Fill `<College>` in `docs/submission-email.md`, send the submission with `output/pdf/nitya-patel-tmview-writeup.pdf` before the deadline, and remove the Render service five days later.
 
 ## Blockers
 
