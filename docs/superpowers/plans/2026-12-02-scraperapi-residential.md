@@ -70,4 +70,4 @@
 - [x] **Step 2: Synchronize architecture, decisions, progress, runbook, checklist, and write-up** with the verified ScraperAPI result and remaining Render evidence.
 - [x] **Step 3: Run `npm run verify` and `git diff --check`**; require lint, typecheck, all tests, and production build to pass.
 - [x] **Step 4: Run one bounded local live sequence** through the ignored key, recording only sanitized totals, counts, egress evidence, and timestamp.
-- [ ] **Step 5: Commit with verified SSH signing**, push the branch, open a PR, persist the `.codex` review, and request owner merge.
+- [x] **Step 5: Commit with verified SSH signing**, push the branch, open a PR, persist the `.codex` review, and request owner merge.
