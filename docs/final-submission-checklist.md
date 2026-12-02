@@ -20,8 +20,8 @@ Do not send the submission until every unchecked item has observed evidence. Nev
 - [x] Deploy merged `main` to one Render `free` service and record `https://tmview-live-data-bridge.onrender.com`.
 - [x] Call the deployed `/health` once and `/search?q=nike&page=1` once; both returned HTTP `200`.
 - [x] Paste sanitized observed evidence into the email template; no proxy URLs or credentials are included.
-- [ ] Confirm the Render workspace has no payment method attached.
-- [ ] After PR #5 merges and auto-deploys, confirm the public root contains the search form without calling a live API route.
+- [ ] Confirm the Render workspace (`My Workspace → Billing`) has no payment method attached.
+- [x] PR #5 merged (`d8f1b96`, UI commit `fcb665d`) and Render auto-deployed; root-only check on `https://tmview-live-data-bridge.onrender.com` confirmed the search form without calling a live API route.
 - [x] Regenerate and visually inspect the one-page PDF after final live evidence was recorded.
 - [ ] Send before Thursday, 3 December 2026, 11:59 PM IST with subject `Take-Home Submission – Nitya Patel, <College>`.
 - [ ] Record the send time and remove the service five days later.

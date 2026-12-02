@@ -37,15 +37,16 @@
 - One deployed `/search?q=nike&page=1` returned HTTP `200`, 15,989 total results, 30 normalized rows, residential egress `183.89.245.152`, and timestamp `2026-12-02T10:37:10.615Z`.
 - The dashboard now provides an explicit-submit search form, accessible request states, responsive result cards, and bounded pagination without automatic provider calls.
 - The browser boundary is covered for URL encoding, response metadata, API errors, malformed success payloads, network failures, concurrency exclusion, announcements, initial markup, and zero automatic requests; the suite now contains 72 tests.
+- PR #5 merged into `main` at `d8f1b96` (UI commit `fcb665d` passed GitHub Actions), Render auto-deployed `srv-dc7v8015efls739rlvo0`, and a root-only check confirmed the live search form at `https://tmview-live-data-bridge.onrender.com` without calling live API routes.
 
 ## Current
 
-- The public service and required live endpoints are deployed and verified. PR #5 now includes the interactive dashboard plus synchronized deployment evidence and awaits final review.
+- The public interactive dashboard and required live `/health` and `/search` endpoints are deployed and verified. Final documentation synchronization, `.codex/reviews/pr-5.md`, and PDF regeneration are in progress.
 
 ## Next
 
-- Review and merge the deployment-evidence pull request.
-- Confirm the Render workspace has no payment method, fill the college name, and send the prepared submission.
+- Confirm `Render → My Workspace → Billing` has no payment method attached.
+- Merge the final documentation PR, fill `<College>` in the submission email, send before the deadline, and remove the service five days later.
 
 ## Blockers
 
